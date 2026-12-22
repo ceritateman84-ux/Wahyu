@@ -1,0 +1,6 @@
+{
+  "name": "DompetKu",
+  "description": "Aplikasi manajemen uang harian dan pembangun kekayaan pribadi dengan pelacakan multi-kantong, target tabungan, anggaran, portofolio kekayaan bersih, kalkulator FIRE, tantangan finansial, dan penasihat keuangan AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
