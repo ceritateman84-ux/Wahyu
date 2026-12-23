@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.AutoGraph
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Shield
@@ -72,7 +73,8 @@ fun DashboardScreen(
     onEditTransaction: (TransactionEntity) -> Unit,
     onNavigateToMoney: () -> Unit,
     onNavigateToInsights: () -> Unit,
-    onNavigateToWealth: () -> Unit
+    onNavigateToWealth: () -> Unit,
+    onOpenThemeStore: () -> Unit
 ) {
     val wealth = DompetKuThemeExtras.wealth
     val snap = state.snapshot
@@ -100,10 +102,19 @@ fun DashboardScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "Skor Keuangan ${state.healthReport.totalScore}/100 • ${state.healthReport.grade}",
+                        text = "Skor ${state.healthReport.totalScore}/100 • ${wealth.activeTemplate.name} (Lv.${wealth.activeTemplate.level})",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                IconButton(onClick = onOpenThemeStore) {
+                    Icon(
+                        imageVector = Icons.Rounded.Palette,
+                        contentDescription = "Ubah tampilan",
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
                 IconButton(onClick = onToggleTheme) {

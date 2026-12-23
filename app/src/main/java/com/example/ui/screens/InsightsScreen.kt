@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Visibility
@@ -84,7 +85,8 @@ fun InsightsScreen(
     onSetTheme: (ThemeMode) -> Unit,
     onTogglePrivacy: () -> Unit,
     onLoadSampleData: () -> Unit,
-    onRequestReset: () -> Unit
+    onRequestReset: () -> Unit,
+    onOpenThemeStore: () -> Unit
 ) {
     var subTab by remember { mutableIntStateOf(0) }
 
@@ -130,7 +132,8 @@ fun InsightsScreen(
                 onTogglePrivacy = onTogglePrivacy,
                 onLoadSampleData = onLoadSampleData,
                 onImportJson = onImportJson,
-                onRequestReset = onRequestReset
+                onRequestReset = onRequestReset,
+                onOpenThemeStore = onOpenThemeStore
             )
         }
     }
@@ -399,13 +402,39 @@ private fun SettingsTab(
     onTogglePrivacy: () -> Unit,
     onLoadSampleData: () -> Unit,
     onImportJson: () -> Unit,
-    onRequestReset: () -> Unit
+    onRequestReset: () -> Unit,
+    onOpenThemeStore: () -> Unit
 ) {
+    val wealth = DompetKuThemeExtras.wealth
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(bottom = 84.dp)
     ) {
+        item {
+            SectionCard {
+                SectionHeader("Ubah Tampilan (12 Level)", "Tampilan makin keren & ber-efek sampai Level Sultan")
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Palette, contentDescription = null, tint = wealth.gold)
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "${wealth.activeTemplate.name} (Lv.${wealth.activeTemplate.level})",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "${state.settings.unlockedTemplateIds.size}/12 terbuka • Aman saat Reset Data",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    FilledTonalButton(onClick = onOpenThemeStore) {
+                        Text("Buka")
+                    }
+                }
+            }
+        }
         item {
             SectionCard {
                 SectionHeader("Preferensi")

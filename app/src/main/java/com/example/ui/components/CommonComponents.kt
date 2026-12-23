@@ -110,30 +110,56 @@ fun WealthHeroBanner(
     onTogglePrivacy: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val wealth = DompetKuThemeExtras.wealth
+    val tpl = wealth.activeTemplate
+    val shimmerBrush = rememberHeroShimmerBrush(tpl)
+
     Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
+            .border(
+                width = if (tpl.level >= 7) 1.5.dp else 1.dp,
+                brush = shimmerBrush,
+                shape = RoundedCornerShape(24.dp)
+            )
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.img_wealth_hero_1797956731887),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.matchParentSize()
-        )
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            Color(0xFF04261D).copy(alpha = 0.85f),
-                            Color(0xFF073B2C).copy(alpha = 0.55f),
-                            Color.Transparent
+        if (tpl.level == 1) {
+            Image(
+                painter = painterResource(id = R.drawable.img_wealth_hero_1797956731887),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize()
+            )
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                Color(0xFF04261D).copy(alpha = 0.85f),
+                                Color(0xFF073B2C).copy(alpha = 0.55f),
+                                Color.Transparent
+                            )
                         )
                     )
-                )
-        )
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.linearGradient(
+                            listOf(tpl.heroStart, tpl.heroMid, tpl.heroEnd)
+                        )
+                    )
+            )
+            ThemeAmbientBackground(
+                template = tpl,
+                modifier = Modifier.matchParentSize()
+            )
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -149,13 +175,13 @@ fun WealthHeroBanner(
                         modifier = Modifier
                             .size(8.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFF0B94A))
+                            .background(tpl.accentGlow)
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "KEKAYAAN BERSIH",
+                        text = "KEKAYAAN BERSIH • LVL ${tpl.level}",
                         style = MaterialTheme.typography.labelMedium,
-                        color = Color(0xFFE8F1EE).copy(alpha = 0.9f)
+                        color = Color(0xFFE8F1EE).copy(alpha = 0.92f)
                     )
                 }
                 IconButton(onClick = onTogglePrivacy) {

@@ -170,6 +170,24 @@ class DompetKuViewModel @JvmOverloads constructor(
         _debtStrategy.value = strategy
     }
 
+    // 12-Level Templates (tersimpan permanen di DataStore, aman saat Reset Semua Data)
+    fun selectTemplate(templateId: String) = viewModelScope.launch {
+        prefs.setActiveTemplate(templateId)
+        val tpl = com.example.ui.theme.AppTemplates.byId(templateId)
+        _messages.tryEmit("Tampilan '${tpl.name}' (Lv.${tpl.level}) aktif!")
+    }
+
+    fun onAdWatchedForTemplate(templateId: String) = viewModelScope.launch {
+        val tpl = com.example.ui.theme.AppTemplates.byId(templateId)
+        val (unlockedNow, count) = prefs.recordAdWatched(tpl.id, tpl.requiredAds)
+        if (unlockedNow) {
+            _messages.tryEmit("🎉 Selamat! Tampilan Lv.${tpl.level} '${tpl.name}' terbuka permanen & langsung aktif!")
+        } else {
+            val remaining = (tpl.requiredAds - count).coerceAtLeast(0)
+            _messages.tryEmit("Progres '${tpl.name}': $count/${tpl.requiredAds} iklan (sisa $remaining iklan lagi).")
+        }
+    }
+
     // Wallets
     fun saveWallet(wallet: WalletEntity) = viewModelScope.launch {
         repo.saveWallet(wallet)
@@ -317,7 +335,7 @@ class DompetKuViewModel @JvmOverloads constructor(
 
     fun resetAllData() = viewModelScope.launch {
         repo.resetAllData()
-        _messages.tryEmit("Semua data telah direset.")
+        _messages.tryEmit("Data keuangan direset. Koleksi tampilan Anda tetap tersimpan!")
     }
 
     suspend fun getExportCsv(): String = repo.exportTransactionsCsv()

@@ -48,17 +48,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.ads.RewardedAdManager
+import com.example.ads.findActivity
 import com.example.data.model.AssetEntity
 import com.example.data.model.DebtEntity
 import com.example.data.model.SavingsGoalEntity
 import com.example.data.model.TransactionEntity
 import com.example.data.model.WalletEntity
+import com.example.ui.components.ThemeAmbientBackground
 import com.example.ui.dialogs.AssetFormSheet
 import com.example.ui.dialogs.BudgetDialog
 import com.example.ui.dialogs.ChallengeDialog
@@ -74,7 +78,9 @@ import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.InsightsScreen
 import com.example.ui.screens.MoneyScreen
 import com.example.ui.screens.PlanScreen
+import com.example.ui.screens.ThemeStoreScreen
 import com.example.ui.screens.WealthScreen
+import com.example.ui.theme.AppTemplates
 import com.example.ui.theme.DompetKuTheme
 import com.example.ui.theme.ThemeMode
 import com.example.viewmodel.DompetKuViewModel
@@ -96,25 +102,37 @@ private enum class AppTab(
 }
 
 class MainActivity : ComponentActivity() {
+    private lateinit var rewardedAdManager: RewardedAdManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        rewardedAdManager = RewardedAdManager(applicationContext)
+        rewardedAdManager.initialize()
         setContent {
-            DompetKuApp()
+            DompetKuApp(adManager = rewardedAdManager)
         }
     }
 }
 
 @Composable
-private fun DompetKuApp(vm: DompetKuViewModel = viewModel()) {
+private fun DompetKuApp(
+    adManager: RewardedAdManager,
+    vm: DompetKuViewModel = viewModel()
+) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val chatMessages by vm.chatMessages.collectAsStateWithLifecycle()
     val aiLoading by vm.aiLoading.collectAsStateWithLifecycle()
     val debtStrategy by vm.debtStrategy.collectAsStateWithLifecycle()
+    val adStatus by adManager.status.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+
+    val activeTemplate = remember(state.settings.activeTemplateId) {
+        AppTemplates.byId(state.settings.activeTemplateId)
+    }
 
     LaunchedEffect(Unit) {
         vm.messages.collect { msg ->
@@ -175,10 +193,15 @@ private fun DompetKuApp(vm: DompetKuViewModel = viewModel()) {
     }
 
     var currentTab by remember { mutableStateOf(AppTab.DASHBOARD) }
+    var showThemeStore by remember { mutableStateOf(false) }
 
-    // Back handler returns to dashboard from secondary tabs
-    BackHandler(enabled = currentTab != AppTab.DASHBOARD) {
-        currentTab = AppTab.DASHBOARD
+    // Back handler exits ThemeStore first, then returns to dashboard from secondary tabs
+    BackHandler(enabled = showThemeStore || currentTab != AppTab.DASHBOARD) {
+        if (showThemeStore) {
+            showThemeStore = false
+        } else {
+            currentTab = AppTab.DASHBOARD
+        }
     }
 
     // Modal sheet / dialog states
@@ -205,7 +228,7 @@ private fun DompetKuApp(vm: DompetKuViewModel = viewModel()) {
     var showEditNameDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
 
-    DompetKuTheme(themeMode = state.settings.themeMode) {
+    DompetKuTheme(themeMode = state.settings.themeMode, template = activeTemplate) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val useRail = maxWidth >= 600.dp
 
@@ -214,7 +237,7 @@ private fun DompetKuApp(vm: DompetKuViewModel = viewModel()) {
                 contentWindowInsets = WindowInsets.safeDrawing,
                 snackbarHost = { SnackbarHost(snackbarHostState) },
                 floatingActionButton = {
-                    if (currentTab == AppTab.DASHBOARD || currentTab == AppTab.MONEY) {
+                    if (!showThemeStore && (currentTab == AppTab.DASHBOARD || currentTab == AppTab.MONEY)) {
                         FloatingActionButton(
                             onClick = {
                                 editingTx = null
@@ -230,10 +253,10 @@ private fun DompetKuApp(vm: DompetKuViewModel = viewModel()) {
                     }
                 },
                 bottomBar = {
-                    if (!useRail) {
+                    if (!useRail && !showThemeStore) {
                         NavigationBar(
                             windowInsets = WindowInsets.navigationBars,
-                            containerColor = MaterialTheme.colorScheme.surface
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)
                         ) {
                             AppTab.entries.forEach { tab ->
                                 val selected = currentTab == tab
@@ -254,125 +277,171 @@ private fun DompetKuApp(vm: DompetKuViewModel = viewModel()) {
                     }
                 }
             ) { innerPadding ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                ) {
-                    if (useRail) {
-                        NavigationRail(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars)
+                Box(modifier = Modifier.fillMaxSize()) {
+                    // Full-app 100% offline ambient effects scaling from Level 1 -> Level 12 Sultan!
+                    ThemeAmbientBackground(template = activeTemplate)
+
+                    if (showThemeStore) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(innerPadding)
                         ) {
-                            AppTab.entries.forEach { tab ->
-                                val selected = currentTab == tab
-                                NavigationRailItem(
-                                    selected = selected,
-                                    onClick = { currentTab = tab },
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                            contentDescription = tab.label
+                            ThemeStoreScreen(
+                                activeTemplateId = state.settings.activeTemplateId,
+                                unlockedIds = state.settings.unlockedTemplateIds,
+                                adProgress = state.settings.templateAdProgress,
+                                adStatus = adStatus,
+                                onBack = { showThemeStore = false },
+                                onSelectTemplate = { tpl -> vm.selectTemplate(tpl.id) },
+                                onWatchAdForTemplate = { tpl ->
+                                    val activity = context.findActivity()
+                                    if (activity == null) {
+                                        vm.notifyMessage("Tidak dapat membuka iklan saat ini.")
+                                    } else {
+                                        adManager.showAd(
+                                            activity = activity,
+                                            onEarnedReward = { vm.onAdWatchedForTemplate(tpl.id) },
+                                            onUnavailable = { errMsg -> vm.notifyMessage(errMsg) },
+                                            onDismissedWithoutReward = {
+                                                vm.notifyMessage("Tonton iklan sampai selesai agar progres terbuka.")
+                                            }
                                         )
-                                    },
-                                    label = { Text(tab.label) },
-                                    modifier = Modifier.testTag(tab.tag)
-                                )
-                            }
-                        }
-                    }
-                    Box(modifier = Modifier.weight(1f).fillMaxSize()) {
-                        Crossfade(targetState = currentTab, label = "tab_crossfade") { tab ->
-                            when (tab) {
-                                AppTab.DASHBOARD -> DashboardScreen(
-                                    state = state,
-                                    onTogglePrivacy = vm::togglePrivacyMode,
-                                    onToggleTheme = {
-                                        val next = if (state.settings.themeMode == ThemeMode.DARK) ThemeMode.LIGHT else ThemeMode.DARK
-                                        vm.setThemeMode(next)
-                                    },
-                                    onLoadSampleData = vm::loadSampleData,
-                                    onEditTransaction = {
-                                        editingTx = it
-                                        startTxTransfer = false
-                                        showTxSheet = true
-                                    },
-                                    onNavigateToMoney = { currentTab = AppTab.MONEY },
-                                    onNavigateToInsights = { currentTab = AppTab.INSIGHTS },
-                                    onNavigateToWealth = { currentTab = AppTab.WEALTH }
-                                )
-
-                                AppTab.MONEY -> MoneyScreen(
-                                    state = state,
-                                    onAddTransaction = {
-                                        editingTx = null
-                                        startTxTransfer = false
-                                        showTxSheet = true
-                                    },
-                                    onEditTransaction = {
-                                        editingTx = it
-                                        startTxTransfer = false
-                                        showTxSheet = true
-                                    },
-                                    onToggleRecurring = vm::toggleRecurringRule,
-                                    onDeleteRecurring = vm::deleteRecurringRule,
-                                    onAddWallet = {
-                                        editingWallet = null
-                                        showWalletSheet = true
-                                    },
-                                    onEditWallet = {
-                                        editingWallet = it
-                                        showWalletSheet = true
-                                    },
-                                    onDeleteWallet = vm::deleteWallet,
-                                    onTransfer = {
-                                        editingTx = null
-                                        startTxTransfer = true
-                                        showTxSheet = true
                                     }
-                                )
+                                },
+                                onReloadAd = { adManager.loadAd() }
+                            )
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(innerPadding)
+                        ) {
+                            if (useRail) {
+                                NavigationRail(
+                                    containerColor = Color.Transparent,
+                                    modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars)
+                                ) {
+                                    AppTab.entries.forEach { tab ->
+                                        val selected = currentTab == tab
+                                        NavigationRailItem(
+                                            selected = selected,
+                                            onClick = { currentTab = tab },
+                                            icon = {
+                                                Icon(
+                                                    imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                                    contentDescription = tab.label
+                                                )
+                                            },
+                                            label = { Text(tab.label) },
+                                            modifier = Modifier.testTag(tab.tag)
+                                        )
+                                    }
+                                }
+                            }
+                            Box(modifier = Modifier.weight(1f).fillMaxSize()) {
+                                Crossfade(targetState = currentTab, label = "tab_crossfade") { tab ->
+                                    when (tab) {
+                                        AppTab.DASHBOARD -> DashboardScreen(
+                                            state = state,
+                                            onTogglePrivacy = vm::togglePrivacyMode,
+                                            onToggleTheme = {
+                                                val next = if (state.settings.themeMode == ThemeMode.DARK) ThemeMode.LIGHT else ThemeMode.DARK
+                                                vm.setThemeMode(next)
+                                            },
+                                            onLoadSampleData = vm::loadSampleData,
+                                            onEditTransaction = {
+                                                editingTx = it
+                                                startTxTransfer = false
+                                                showTxSheet = true
+                                            },
+                                            onNavigateToMoney = { currentTab = AppTab.MONEY },
+                                            onNavigateToInsights = { currentTab = AppTab.INSIGHTS },
+                                            onNavigateToWealth = { currentTab = AppTab.WEALTH },
+                                            onOpenThemeStore = {
+                                                adManager.loadAd()
+                                                showThemeStore = true
+                                            }
+                                        )
 
-                                AppTab.WEALTH -> WealthScreen(
-                                    state = state,
-                                    debtStrategy = debtStrategy,
-                                    onChangeDebtStrategy = vm::setDebtStrategy,
-                                    onAddGoal = { editingGoal = null; showGoalSheet = true },
-                                    onEditGoal = { editingGoal = it; showGoalSheet = true },
-                                    onAdjustGoal = { g, isDep -> adjustingGoal = g to isDep },
-                                    onDeleteGoal = vm::deleteGoal,
-                                    onAddAsset = { editingAsset = null; showAssetSheet = true },
-                                    onEditAsset = { editingAsset = it; showAssetSheet = true },
-                                    onDeleteAsset = vm::deleteAsset,
-                                    onAddDebt = { editingDebt = null; showDebtSheet = true },
-                                    onEditDebt = { editingDebt = it; showDebtSheet = true },
-                                    onPayDebt = { payingDebt = it },
-                                    onDeleteDebt = vm::deleteDebt
-                                )
+                                        AppTab.MONEY -> MoneyScreen(
+                                            state = state,
+                                            onAddTransaction = {
+                                                editingTx = null
+                                                startTxTransfer = false
+                                                showTxSheet = true
+                                            },
+                                            onEditTransaction = {
+                                                editingTx = it
+                                                startTxTransfer = false
+                                                showTxSheet = true
+                                            },
+                                            onToggleRecurring = vm::toggleRecurringRule,
+                                            onDeleteRecurring = vm::deleteRecurringRule,
+                                            onAddWallet = {
+                                                editingWallet = null
+                                                showWalletSheet = true
+                                            },
+                                            onEditWallet = {
+                                                editingWallet = it
+                                                showWalletSheet = true
+                                            },
+                                            onDeleteWallet = vm::deleteWallet,
+                                            onTransfer = {
+                                                editingTx = null
+                                                startTxTransfer = true
+                                                showTxSheet = true
+                                            }
+                                        )
 
-                                AppTab.PLAN -> PlanScreen(
-                                    state = state,
-                                    onAddBudget = { showBudgetDialog = true },
-                                    onDeleteBudget = vm::deleteBudget,
-                                    onCheckInChallenge = vm::checkInChallenge,
-                                    onAddChallenge = { showChallengeDialog = true },
-                                    onDeleteChallenge = vm::deleteChallenge,
-                                    onUpdateGoldPrice = vm::updateGoldPrice
-                                )
+                                        AppTab.WEALTH -> WealthScreen(
+                                            state = state,
+                                            debtStrategy = debtStrategy,
+                                            onChangeDebtStrategy = vm::setDebtStrategy,
+                                            onAddGoal = { editingGoal = null; showGoalSheet = true },
+                                            onEditGoal = { editingGoal = it; showGoalSheet = true },
+                                            onAdjustGoal = { g, isDep -> adjustingGoal = g to isDep },
+                                            onDeleteGoal = vm::deleteGoal,
+                                            onAddAsset = { editingAsset = null; showAssetSheet = true },
+                                            onEditAsset = { editingAsset = it; showAssetSheet = true },
+                                            onDeleteAsset = vm::deleteAsset,
+                                            onAddDebt = { editingDebt = null; showDebtSheet = true },
+                                            onEditDebt = { editingDebt = it; showDebtSheet = true },
+                                            onPayDebt = { payingDebt = it },
+                                            onDeleteDebt = vm::deleteDebt
+                                        )
 
-                                AppTab.INSIGHTS -> InsightsScreen(
-                                    state = state,
-                                    chatMessages = chatMessages,
-                                    aiLoading = aiLoading,
-                                    onAskAi = vm::askAiCoach,
-                                    onExportCsv = { csvExportLauncher.launch("dompetku_transaksi.csv") },
-                                    onExportJson = { jsonExportLauncher.launch("dompetku_backup.json") },
-                                    onImportJson = { jsonImportLauncher.launch(arrayOf("application/json", "*/*")) },
-                                    onEditName = { showEditNameDialog = true },
-                                    onSetTheme = vm::setThemeMode,
-                                    onTogglePrivacy = vm::togglePrivacyMode,
-                                    onLoadSampleData = vm::loadSampleData,
-                                    onRequestReset = { showResetDialog = true }
-                                )
+                                        AppTab.PLAN -> PlanScreen(
+                                            state = state,
+                                            onAddBudget = { showBudgetDialog = true },
+                                            onDeleteBudget = vm::deleteBudget,
+                                            onCheckInChallenge = vm::checkInChallenge,
+                                            onAddChallenge = { showChallengeDialog = true },
+                                            onDeleteChallenge = vm::deleteChallenge,
+                                            onUpdateGoldPrice = vm::updateGoldPrice
+                                        )
+
+                                        AppTab.INSIGHTS -> InsightsScreen(
+                                            state = state,
+                                            chatMessages = chatMessages,
+                                            aiLoading = aiLoading,
+                                            onAskAi = vm::askAiCoach,
+                                            onExportCsv = { csvExportLauncher.launch("dompetku_transaksi.csv") },
+                                            onExportJson = { jsonExportLauncher.launch("dompetku_backup.json") },
+                                            onImportJson = { jsonImportLauncher.launch(arrayOf("application/json", "*/*")) },
+                                            onEditName = { showEditNameDialog = true },
+                                            onSetTheme = vm::setThemeMode,
+                                            onTogglePrivacy = vm::togglePrivacyMode,
+                                            onLoadSampleData = vm::loadSampleData,
+                                            onRequestReset = { showResetDialog = true },
+                                            onOpenThemeStore = {
+                                                adManager.loadAd()
+                                                showThemeStore = true
+                                            }
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
