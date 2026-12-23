@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,17 +45,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ads.RewardedAdStatus
+import com.example.ui.components.CardEngravingOverlay
+import com.example.ui.components.LuxuryOuterAuraAndCreatures
 import com.example.ui.components.ThemeAmbientBackground
 import com.example.ui.components.rememberHeroShimmerBrush
 import com.example.ui.theme.AppTemplate
 import com.example.ui.theme.AppTemplates
 import com.example.ui.theme.DompetKuThemeExtras
-import com.example.ui.theme.EffectTier
+import com.example.ui.theme.HeroMotif
 
 @Composable
 fun ThemeStoreScreen(
@@ -278,13 +283,23 @@ private fun TemplateLevelCard(
         )
     }
 
-    val effectLabel = when (template.effectTier) {
-        EffectTier.NONE -> "Efek: Bersih Minimalis"
-        EffectTier.CORNER_GLOW -> "Efek: Cahaya Sudut Lembut"
-        EffectTier.AURORA_WAVE -> "Efek: Gelombang Aurora"
-        EffectTier.NEON_PULSE -> "Efek: Orb Cahaya Mengambang"
-        EffectTier.METALLIC_SWEEP -> "Efek: Kilau Logam Diagonal"
-        EffectTier.SULTAN_PARTICLES -> if (template.level == 12) "Efek: Partikel Emas 24K + Bintang" else "Efek: Partikel Berlian Kristal"
+    val hasOuterFx = template.hasOuterAura || template.hasMovingDragon || template.hasMovingButterfly || template.hasOrbitingDiamonds
+    val previewInsetDp = if (hasOuterFx) 6.dp else 0.dp
+    val previewCornerDp = 16.dp
+
+    val effectLabel = when (template.motif) {
+        HeroMotif.STANDARD_EMERALD -> "Klasik Zamrud + Kilau Halus"
+        HeroMotif.WAVE_FILIGREE -> "Ukiran Ombak Perbankan"
+        HeroMotif.MANDALA_ARCH -> "Ukiran Mandala Emas + Kilau Sudut"
+        HeroMotif.BOTANICAL_FILIGREE -> "Ukiran Sulur Botani + Cahaya Lembut"
+        HeroMotif.WATCH_GUILLOCHE -> "Ukiran Jam Swiss + Aurora"
+        HeroMotif.AURORA_RIBBON -> "Pita Aurora + Bintang Bling"
+        HeroMotif.ROSE_BUTTERFLY -> "Art Kupu-Kupu + Animasi Terbang"
+        HeroMotif.PRISM_DIAMOND -> "Art Berlian Neon + Aura Keluar"
+        HeroMotif.PLATINUM_DIAMOND -> "Art Berlian Platinum + Kilau Logam"
+        HeroMotif.ROYAL_EMERALD_BUTTERFLY -> "Zamrud Istana + 2 Kupu-Kupu & Aura"
+        HeroMotif.CRYSTAL_DRAGON_DIAMOND -> "Art Berlian + Naga Kristal & Aura"
+        HeroMotif.IMPERIAL_GOLDEN_DRAGON -> "Naga Emas 24K + Aura Api & Keliling"
     }
 
     Column(
@@ -300,129 +315,193 @@ private fun TemplateLevelCard(
             .clickable { if (isUnlocked) onSelect() else onWatchAd() }
             .padding(12.dp)
     ) {
-        // Live animated mini preview header
+        // Unclipped outer container so radiating aura and moving dragon/butterflies/diamonds travel around the preview card
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(92.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(template.heroStart, template.heroMid, template.heroEnd)
-                    )
-                )
+                .height(if (hasOuterFx) 114.dp else 102.dp)
         ) {
-            // Render live offline effect preview inside each card!
-            ThemeAmbientBackground(template = template)
-
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.SpaceBetween
+                    .padding(previewInsetDp)
+                    .clip(RoundedCornerShape(previewCornerDp))
+                    .border(
+                        width = if (template.level >= 11) 1.5.dp else 0.8.dp,
+                        brush = if (template.level >= 7) rememberHeroShimmerBrush(template) else Brush.linearGradient(
+                            listOf(Color.White.copy(alpha = 0.22f), Color.Transparent)
+                        ),
+                        shape = RoundedCornerShape(previewCornerDp)
+                    )
+                    .background(
+                        Brush.linearGradient(
+                            listOf(template.heroStart, template.heroMid, template.heroEnd)
+                        )
+                    )
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                template.heroArtRes?.let { artRes ->
+                    Image(
+                        painter = painterResource(id = artRes),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.matchParentSize()
+                    )
+                    template.artTint?.let { tintColor ->
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .background(tintColor)
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(
+                                        template.heroStart.copy(alpha = 0.88f),
+                                        template.heroStart.copy(alpha = 0.50f),
+                                        Color.Transparent
+                                    )
+                                )
+                            )
+                    )
+                }
+
+                // Engraved filigree / royal corner brackets
+                CardEngravingOverlay(
+                    template = template,
+                    modifier = Modifier.matchParentSize()
+                )
+
+                // Live offline ambient effect preview
+                ThemeAmbientBackground(
+                    template = template,
+                    modifier = Modifier.matchParentSize()
+                )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(99.dp),
-                        color = Color.Black.copy(alpha = 0.42f)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        Surface(
+                            shape = RoundedCornerShape(99.dp),
+                            color = Color.Black.copy(alpha = 0.45f)
                         ) {
-                            if (template.level >= 10) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (template.level >= 10) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.WorkspacePremium,
+                                        contentDescription = null,
+                                        tint = template.accentGlow,
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                }
+                                Text(
+                                    text = "LVL ${template.level} • ${template.tierLabel.uppercase()}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+
+                        // Active / Unlocked / Locked status chip
+                        Surface(
+                            shape = RoundedCornerShape(99.dp),
+                            color = when {
+                                isActive -> Color(0xFF10B981)
+                                isUnlocked -> Color.White.copy(alpha = 0.25f)
+                                else -> Color.Black.copy(alpha = 0.55f)
+                            }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.WorkspacePremium,
+                                    imageVector = when {
+                                        isActive -> Icons.Rounded.CheckCircle
+                                        isUnlocked -> Icons.Rounded.AutoAwesome
+                                        else -> Icons.Rounded.Lock
+                                    },
                                     contentDescription = null,
-                                    tint = template.accentGlow,
-                                    modifier = Modifier.size(13.dp)
+                                    tint = Color.White,
+                                    modifier = Modifier.size(12.dp)
                                 )
                                 Spacer(Modifier.width(4.dp))
+                                Text(
+                                    text = when {
+                                        isActive -> "AKTIF"
+                                        isUnlocked -> "TERBUKA"
+                                        else -> "$watchedAds/${template.requiredAds} IKLAN"
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold
+                                )
                             }
-                            Text(
-                                text = "LVL ${template.level} • ${template.tierLabel.uppercase()}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold
-                            )
                         }
                     }
 
-                    // Active / Unlocked / Locked status chip
-                    Surface(
-                        shape = RoundedCornerShape(99.dp),
-                        color = when {
-                            isActive -> Color(0xFF10B981)
-                            isUnlocked -> Color.White.copy(alpha = 0.25f)
-                            else -> Color.Black.copy(alpha = 0.52f)
-                        }
+                    // Mini swatch dots + template title & live effect label
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Bottom
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = when {
-                                    isActive -> Icons.Rounded.CheckCircle
-                                    isUnlocked -> Icons.Rounded.AutoAwesome
-                                    else -> Icons.Rounded.Lock
-                                },
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(12.dp)
-                            )
-                            Spacer(Modifier.width(4.dp))
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = when {
-                                    isActive -> "AKTIF"
-                                    isUnlocked -> "TERBUKA"
-                                    else -> "$watchedAds/${template.requiredAds} IKLAN"
-                                },
-                                style = MaterialTheme.typography.labelSmall,
+                                text = template.name,
+                                style = MaterialTheme.typography.titleMedium,
                                 color = Color.White,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
+                            Text(
+                                text = effectLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White.copy(alpha = 0.88f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            listOf(template.primaryDark, template.secondaryDark, template.accentGlow).forEach { swatch ->
+                                Box(
+                                    modifier = Modifier
+                                        .size(14.dp)
+                                        .clip(CircleShape)
+                                        .background(swatch)
+                                        .border(1.dp, Color.White.copy(alpha = 0.65f), CircleShape)
+                                )
+                            }
                         }
                     }
                 }
+            }
 
-                // Mini swatch dots + sample Sultan wealth preview line
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    Column {
-                        Text(
-                            text = template.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = effectLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.85f)
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        listOf(template.primaryDark, template.secondaryDark, template.accentGlow).forEach { swatch ->
-                            Box(
-                                modifier = Modifier
-                                    .size(14.dp)
-                                    .clip(CircleShape)
-                                    .background(swatch)
-                                    .border(1.dp, Color.White.copy(alpha = 0.6f), CircleShape)
-                            )
-                        }
-                    }
-                }
+            if (hasOuterFx) {
+                LuxuryOuterAuraAndCreatures(
+                    template = template,
+                    insetDp = previewInsetDp,
+                    cornerRadiusDp = previewCornerDp,
+                    isMiniPreview = true,
+                    modifier = Modifier.matchParentSize()
+                )
             }
         }
 

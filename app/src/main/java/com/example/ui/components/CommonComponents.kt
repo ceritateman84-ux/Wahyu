@@ -113,38 +113,31 @@ fun WealthHeroBanner(
     val wealth = DompetKuThemeExtras.wealth
     val tpl = wealth.activeTemplate
     val shimmerBrush = rememberHeroShimmerBrush(tpl)
+    val hasOuterFx = tpl.hasOuterAura || tpl.hasMovingDragon || tpl.hasMovingButterfly || tpl.hasOrbitingDiamonds
+    val insetDp = if (hasOuterFx) 8.dp else 0.dp
+    val cornerRadiusDp = if (hasOuterFx) 22.dp else 24.dp
+    val borderWidth = when {
+        tpl.level >= 11 -> 2.dp
+        tpl.level >= 7 -> 1.5.dp
+        else -> 1.dp
+    }
 
+    // Outer Box MUST remain unclipped so the aura and animated dragon/butterflies/diamonds travel outside the card border.
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .border(
-                width = if (tpl.level >= 7) 1.5.dp else 1.dp,
-                brush = shimmerBrush,
-                shape = RoundedCornerShape(24.dp)
-            )
+        modifier = modifier.fillMaxWidth()
     ) {
-        if (tpl.level == 1) {
-            Image(
-                painter = painterResource(id = R.drawable.img_wealth_hero_1797956731887),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize()
-            )
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(
-                                Color(0xFF04261D).copy(alpha = 0.85f),
-                                Color(0xFF073B2C).copy(alpha = 0.55f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
-        } else {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(insetDp)
+                .clip(RoundedCornerShape(cornerRadiusDp))
+                .border(
+                    width = borderWidth,
+                    brush = shimmerBrush,
+                    shape = RoundedCornerShape(cornerRadiusDp)
+                )
+        ) {
+            // 1. Base gradient layer
             Box(
                 modifier = Modifier
                     .matchParentSize()
@@ -154,60 +147,110 @@ fun WealthHeroBanner(
                         )
                     )
             )
+
+            // 2. Luxury artwork layer (Emerald hero, Butterfly, Diamond, Imperial 24K Dragon)
+            tpl.heroArtRes?.let { artRes ->
+                Image(
+                    painter = painterResource(id = artRes),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize()
+                )
+                tpl.artTint?.let { tintColor ->
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .background(tintColor)
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    tpl.heroStart.copy(alpha = if (tpl.level == 1) 0.85f else 0.88f),
+                                    tpl.heroStart.copy(alpha = if (tpl.level == 1) 0.55f else 0.52f),
+                                    Color.Transparent
+                                )
+                            )
+                        )
+                )
+            }
+
+            // 3. Engraved filigree / corner brackets (never plain flat colors)
+            CardEngravingOverlay(
+                template = tpl,
+                modifier = Modifier.matchParentSize()
+            )
+
+            // 4. Offline ambient light/particle animations scaling with level
             ThemeAmbientBackground(
                 template = tpl,
                 modifier = Modifier.matchParentSize()
             )
+
+            // 5. Foreground balance & KPI content
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(tpl.accentGlow)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = "KEKAYAAN BERSIH • LVL ${tpl.level}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color(0xFFE8F1EE).copy(alpha = 0.94f)
+                        )
+                    }
+                    IconButton(onClick = onTogglePrivacy) {
+                        Icon(
+                            imageVector = if (masked) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                            contentDescription = if (masked) "Tampilkan saldo" else "Sembunyikan saldo",
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+                Text(
+                    text = Formatters.rupiah(netWorth, masked),
+                    style = MaterialTheme.typography.displayMedium,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    HeroMiniStat("Total Aset", Formatters.rupiahCompact(totalAssets, masked), Modifier.weight(1f))
+                    HeroMiniStat("Total Utang", Formatters.rupiahCompact(totalDebts, masked), Modifier.weight(1f))
+                }
+            }
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .clip(CircleShape)
-                            .background(tpl.accentGlow)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = "KEKAYAAN BERSIH • LVL ${tpl.level}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color(0xFFE8F1EE).copy(alpha = 0.92f)
-                    )
-                }
-                IconButton(onClick = onTogglePrivacy) {
-                    Icon(
-                        imageVector = if (masked) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                        contentDescription = if (masked) "Tampilkan saldo" else "Sembunyikan saldo",
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-            Text(
-                text = Formatters.rupiah(netWorth, masked),
-                style = MaterialTheme.typography.displayMedium,
-                color = Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+        // 6. Unclipped outer radiating aura + moving dragon, butterflies & orbiting diamonds around card perimeter
+        if (hasOuterFx) {
+            LuxuryOuterAuraAndCreatures(
+                template = tpl,
+                insetDp = insetDp,
+                cornerRadiusDp = cornerRadiusDp,
+                isMiniPreview = false,
+                modifier = Modifier.matchParentSize()
             )
-            Spacer(Modifier.height(14.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                HeroMiniStat("Total Aset", Formatters.rupiahCompact(totalAssets, masked), Modifier.weight(1f))
-                HeroMiniStat("Total Utang", Formatters.rupiahCompact(totalDebts, masked), Modifier.weight(1f))
-            }
         }
     }
 }
@@ -217,19 +260,28 @@ private fun HeroMiniStat(label: String, value: String, modifier: Modifier = Modi
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
-            .background(Color.White.copy(alpha = 0.14f))
+            .background(Color.Black.copy(alpha = 0.28f))
+            .border(
+                width = 0.8.dp,
+                color = Color.White.copy(alpha = 0.18f),
+                shape = RoundedCornerShape(14.dp)
+            )
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = Color.White.copy(alpha = 0.8f)
+            color = Color.White.copy(alpha = 0.84f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
         Text(
             text = value,
             style = MaterialTheme.typography.titleMedium,
             color = Color.White,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
