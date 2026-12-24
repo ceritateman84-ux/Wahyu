@@ -47,6 +47,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.example.ui.components.ByWahyuBadge
 import com.example.ui.components.CardEngravingOverlay
@@ -54,6 +62,7 @@ import com.example.ui.components.LuxuryOuterAuraAndCreatures
 import com.example.ui.components.MenuFontRole
 import com.example.ui.components.StyledMenuTitle
 import com.example.ui.components.ThemeAmbientBackground
+import com.example.ui.components.livingArtworkMotion
 import com.example.ui.components.rememberHeroShimmerBrush
 import com.example.ui.components.rememberLevelTextShimmerBrush
 import com.example.ui.theme.AppTemplate
@@ -157,7 +166,7 @@ fun ThemeStoreScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Dari Standar Emerald hingga Timbangan Libra, Singa Raja, Galaksi Nebula & Elang Emas Maharaja. Data tetap aman saat update APK.",
+                                text = "Dari Standar Emerald (1D) → Naga & Singa (2D) → Galaksi, Elang, Kursi Tahta, Mahkota Raja & Mahkota Ratu Supreme (3D). Data pribadi & usaha aman saat update APK.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -187,7 +196,7 @@ fun ThemeStoreScreen(
                     ByWahyuBadge()
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "DompetKu v2.0 • 16-Level Luxury Edition • by.wahyu",
+                        text = "DompetKu v3.0 • 19-Level (1D → 2D → 3D) • by.wahyu",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -217,8 +226,11 @@ private fun TemplateLevelCard(
 
     val hasOuterFx = template.hasOuterAura || template.hasMovingDragon || template.hasMovingButterfly ||
         template.hasOrbitingDiamonds || template.hasLibraScales || template.hasLionSupremeFx ||
-        template.hasGalaxyOrbitFx || template.hasEagleSupremeFx
+        template.hasGalaxyOrbitFx || template.hasEagleSupremeFx ||
+        template.hasThrone3DFx || template.hasKingCrown3DFx || template.hasQueenCrown3DFx
     val previewInsetDp = when {
+        template.hasQueenCrown3DFx -> 11.dp
+        template.hasKingCrown3DFx || template.hasThrone3DFx -> 10.dp
         template.hasEagleSupremeFx -> 9.dp
         template.hasGalaxyOrbitFx || template.hasLionSupremeFx -> 8.dp
         template.hasLibraScales -> 7.dp
@@ -228,23 +240,41 @@ private fun TemplateLevelCard(
     val previewCornerDp = 16.dp
     val titleShimmer = rememberLevelTextShimmerBrush(template, Color.White)
 
+    // Subtle 3D perspective preview tilt for Level 15–19
+    val depth = template.depthIntensity
+    val tiltInf = if (depth > 0f) rememberInfiniteTransition(label = "prev_3d_${template.id}") else null
+    val tiltP = tiltInf?.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = if (template.level >= 18) 5400 else 6800, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "prev_tilt"
+    )?.value ?: 0f
+    val rotX = if (depth > 0f) kotlin.math.sin(tiltP * 2f * kotlin.math.PI.toFloat()) * (2.6f * depth) else 0f
+    val rotY = if (depth > 0f) kotlin.math.cos(tiltP * 2f * kotlin.math.PI.toFloat()) * (3.8f * depth) else 0f
+
     val effectLabel = when (template.motif) {
-        HeroMotif.STANDARD_EMERALD -> "Klasik Zamrud + Kilau Halus"
-        HeroMotif.WAVE_FILIGREE -> "Ukiran Ombak Perbankan"
-        HeroMotif.MANDALA_ARCH -> "Ukiran Mandala Emas + Kilau Sudut"
-        HeroMotif.BOTANICAL_FILIGREE -> "Ukiran Sulur Botani + Cahaya Lembut"
-        HeroMotif.WATCH_GUILLOCHE -> "Ukiran Jam Swiss + Aurora"
-        HeroMotif.AURORA_RIBBON -> "Pita Aurora + Bintang Bling"
-        HeroMotif.ROSE_BUTTERFLY -> "Art Kupu-Kupu + Animasi Terbang"
-        HeroMotif.PRISM_DIAMOND -> "Art Berlian Neon + Aura Keluar"
-        HeroMotif.PLATINUM_DIAMOND -> "Art Berlian Platinum + Kilau Logam"
-        HeroMotif.ROYAL_EMERALD_BUTTERFLY -> "Zamrud Istana + 2 Kupu-Kupu & Aura"
-        HeroMotif.CRYSTAL_DRAGON_DIAMOND -> "Art Berlian + Naga Kristal & Aura"
-        HeroMotif.IMPERIAL_GOLDEN_DRAGON -> "Naga Emas 24K + Aura Api & Keliling"
-        HeroMotif.CELESTIAL_LIBRA_SCALES -> "Timbangan Libra + Aura Prisma & Beling-Beling"
-        HeroMotif.SUPREME_SOLAR_LION -> "Singa Raja + Mahkota, Komet Kembar & Aura Surya"
-        HeroMotif.GALAXY_SPIRAL_NEBULA -> "Galaksi Spiral + Planet Orbit & Bintang Jatuh"
-        HeroMotif.ROYAL_GOLDEN_EAGLE -> "Elang Emas 24K + Sayap Hidup, Petir & 7 Aura"
+        HeroMotif.STANDARD_EMERALD -> "1D • Klasik Zamrud + Kilau Halus"
+        HeroMotif.WAVE_FILIGREE -> "1D • Ukiran Ombak Perbankan"
+        HeroMotif.MANDALA_ARCH -> "1D • Ukiran Mandala Emas"
+        HeroMotif.BOTANICAL_FILIGREE -> "1D • Ukiran Sulur Botani"
+        HeroMotif.WATCH_GUILLOCHE -> "1D • Ukiran Jam Swiss + Aurora"
+        HeroMotif.AURORA_RIBBON -> "1D • Pita Aurora + Bintang Bling"
+        HeroMotif.ROSE_BUTTERFLY -> "2D • Art Kupu-Kupu + Terbang"
+        HeroMotif.PRISM_DIAMOND -> "2D • Berlian Neon + Aura Keluar"
+        HeroMotif.PLATINUM_DIAMOND -> "2D • Berlian Platinum + Logam"
+        HeroMotif.ROYAL_EMERALD_BUTTERFLY -> "2D • Zamrud + 2 Kupu-Kupu"
+        HeroMotif.CRYSTAL_DRAGON_DIAMOND -> "2D • Berlian + Naga Kristal"
+        HeroMotif.IMPERIAL_GOLDEN_DRAGON -> "2D • Naga Emas 24K + Api"
+        HeroMotif.CELESTIAL_LIBRA_SCALES -> "2D • Timbangan Libra + Prisma"
+        HeroMotif.SUPREME_SOLAR_LION -> "2D • Singa Raja + Mahkota Surya"
+        HeroMotif.GALAXY_SPIRAL_NEBULA -> "3D • Galaksi + Planet Orbit"
+        HeroMotif.ROYAL_GOLDEN_EAGLE -> "3D • Elang Emas + Petir 7 Aura"
+        HeroMotif.ROYAL_GOLDEN_THRONE -> "3D • Kursi Tahta + 8 Aura Ruby"
+        HeroMotif.IMPERIAL_KING_CROWN -> "3D • Mahkota Raja + Giroskop 3D"
+        HeroMotif.SUPREME_QUEEN_CROWN -> "3D • Mahkota Ratu + 4 Cincin Hologram"
     }
 
     Column(
@@ -266,6 +296,8 @@ private fun TemplateLevelCard(
                 .fillMaxWidth()
                 .height(
                     when {
+                        template.hasQueenCrown3DFx -> 144.dp
+                        template.hasKingCrown3DFx || template.hasThrone3DFx -> 140.dp
                         template.hasEagleSupremeFx -> 136.dp
                         template.hasGalaxyOrbitFx || template.hasLionSupremeFx -> 130.dp
                         template.hasLibraScales -> 124.dp
@@ -273,6 +305,13 @@ private fun TemplateLevelCard(
                         else -> 102.dp
                     }
                 )
+                .graphicsLayer {
+                    if (depth > 0f) {
+                        rotationX = rotX
+                        rotationY = rotY
+                        cameraDistance = 12f * density
+                    }
+                }
         ) {
             Box(
                 modifier = Modifier
@@ -297,7 +336,9 @@ private fun TemplateLevelCard(
                         painter = painterResource(id = artRes),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.matchParentSize()
+                        modifier = Modifier
+                            .matchParentSize()
+                            .livingArtworkMotion(template = template, isMiniPreview = true)
                     )
                     template.artTint?.let { tintColor ->
                         Box(
@@ -360,7 +401,7 @@ private fun TemplateLevelCard(
                                     Spacer(Modifier.width(4.dp))
                                 }
                                 Text(
-                                    text = "LVL ${template.level} • ${template.tierLabel.uppercase()}",
+                                    text = "LVL ${template.level} • ${template.animationDimension.badge} • ${template.tierLabel.uppercase()}",
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontFamily = template.fontProfile.bodyFamily
                                     ),
@@ -497,6 +538,9 @@ private fun TemplateLevelCard(
                 }
             } else {
                 val btnColor = when {
+                    template.hasQueenCrown3DFx -> Color(0xFFBE185D)
+                    template.hasKingCrown3DFx -> Color(0xFF1D4ED8)
+                    template.hasThrone3DFx -> Color(0xFF9F1239)
                     template.hasEagleSupremeFx -> Color(0xFFB7791F)
                     template.hasGalaxyOrbitFx -> Color(0xFF4338CA)
                     template.hasLionSupremeFx -> Color(0xFFB45309)

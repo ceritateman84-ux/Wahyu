@@ -55,6 +55,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.data.business.BusinessProductEntity
+import com.example.data.business.BusinessTxType
 import com.example.data.model.AssetEntity
 import com.example.data.model.DebtEntity
 import com.example.data.model.SavingsGoalEntity
@@ -63,7 +65,11 @@ import com.example.data.model.WalletEntity
 import com.example.ui.components.ThemeAmbientBackground
 import com.example.ui.dialogs.AssetFormSheet
 import com.example.ui.dialogs.BudgetDialog
+import com.example.ui.dialogs.BusinessProductSheet
+import com.example.ui.dialogs.BusinessProfileDialog
+import com.example.ui.dialogs.BusinessTransactionSheet
 import com.example.ui.dialogs.ChallengeDialog
+import com.example.ui.dialogs.ConfirmBusinessResetDialog
 import com.example.ui.dialogs.ConfirmResetDialog
 import com.example.ui.dialogs.DebtFormSheet
 import com.example.ui.dialogs.EditNameDialog
@@ -72,6 +78,7 @@ import com.example.ui.dialogs.GoalFormSheet
 import com.example.ui.dialogs.PayDebtDialog
 import com.example.ui.dialogs.TransactionFormSheet
 import com.example.ui.dialogs.WalletFormSheet
+import com.example.ui.screens.BusinessScreen
 import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.InsightsScreen
 import com.example.ui.screens.MoneyScreen
@@ -81,6 +88,7 @@ import com.example.ui.screens.WealthScreen
 import com.example.ui.theme.AppTemplates
 import com.example.ui.theme.DompetKuTheme
 import com.example.ui.theme.ThemeMode
+import com.example.viewmodel.BusinessViewModel
 import com.example.viewmodel.DompetKuViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -111,9 +119,11 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun DompetKuApp(
-    vm: DompetKuViewModel = viewModel()
+    vm: DompetKuViewModel = viewModel(),
+    businessVm: BusinessViewModel = viewModel()
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
+    val businessState by businessVm.uiState.collectAsStateWithLifecycle()
     val chatMessages by vm.chatMessages.collectAsStateWithLifecycle()
     val aiLoading by vm.aiLoading.collectAsStateWithLifecycle()
     val debtStrategy by vm.debtStrategy.collectAsStateWithLifecycle()
@@ -128,6 +138,11 @@ private fun DompetKuApp(
 
     LaunchedEffect(Unit) {
         vm.messages.collect { msg ->
+            snackbarHostState.showSnackbar(msg)
+        }
+    }
+    LaunchedEffect(Unit) {
+        businessVm.messages.collect { msg ->
             snackbarHostState.showSnackbar(msg)
         }
     }
@@ -184,15 +199,32 @@ private fun DompetKuApp(
         }
     }
 
+    val businessCsvExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val csv = businessVm.getExportCsv()
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(uri)?.use { it.write(csv.toByteArray(Charsets.UTF_8)) }
+                    }
+                }.onSuccess { vm.notifyMessage("Laporan CSV usaha berhasil diekspor!") }
+                    .onFailure { vm.notifyMessage("Gagal mengekspor CSV usaha.") }
+            }
+        }
+    }
+
     var currentTab by remember { mutableStateOf(AppTab.DASHBOARD) }
     var showThemeStore by remember { mutableStateOf(false) }
+    var showBusinessMode by remember { mutableStateOf(false) }
 
-    // Back handler exits ThemeStore first, then returns to dashboard from secondary tabs
-    BackHandler(enabled = showThemeStore || currentTab != AppTab.DASHBOARD) {
-        if (showThemeStore) {
-            showThemeStore = false
-        } else {
-            currentTab = AppTab.DASHBOARD
+    // Back handler exits ThemeStore / BusinessMode first, then returns to dashboard from secondary tabs
+    BackHandler(enabled = showThemeStore || showBusinessMode || currentTab != AppTab.DASHBOARD) {
+        when {
+            showThemeStore -> showThemeStore = false
+            showBusinessMode -> showBusinessMode = false
+            else -> currentTab = AppTab.DASHBOARD
         }
     }
 
@@ -220,6 +252,14 @@ private fun DompetKuApp(
     var showEditNameDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
 
+    // Business modal states (completely isolated from personal mode)
+    var showBusinessProfileDialog by remember { mutableStateOf(false) }
+    var showBusinessProductSheet by remember { mutableStateOf(false) }
+    var editingBusinessProduct by remember { mutableStateOf<BusinessProductEntity?>(null) }
+    var showBusinessTxSheet by remember { mutableStateOf(false) }
+    var businessTxInitialType by remember { mutableStateOf(BusinessTxType.SALE) }
+    var showBusinessResetDialog by remember { mutableStateOf(false) }
+
     DompetKuTheme(themeMode = state.settings.themeMode, template = activeTemplate) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val useRail = maxWidth >= 600.dp
@@ -229,7 +269,7 @@ private fun DompetKuApp(
                 contentWindowInsets = WindowInsets.safeDrawing,
                 snackbarHost = { SnackbarHost(snackbarHostState) },
                 floatingActionButton = {
-                    if (!showThemeStore && (currentTab == AppTab.DASHBOARD || currentTab == AppTab.MONEY)) {
+                    if (!showThemeStore && !showBusinessMode && (currentTab == AppTab.DASHBOARD || currentTab == AppTab.MONEY)) {
                         FloatingActionButton(
                             onClick = {
                                 editingTx = null
@@ -245,7 +285,7 @@ private fun DompetKuApp(
                     }
                 },
                 bottomBar = {
-                    if (!useRail && !showThemeStore) {
+                    if (!useRail && !showThemeStore && !showBusinessMode) {
                         NavigationBar(
                             windowInsets = WindowInsets.navigationBars,
                             containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)
@@ -278,7 +318,7 @@ private fun DompetKuApp(
                 }
             ) { innerPadding ->
                 Box(modifier = Modifier.fillMaxSize()) {
-                    // Full-app 100% offline ambient effects scaling from Level 1 -> Level 16 Maharaja!
+                    // Full-app 100% offline ambient effects scaling from Level 1 (1D) -> Level 19 (3D Queen Crown Supreme)!
                     ThemeAmbientBackground(template = activeTemplate)
 
                     if (showThemeStore) {
@@ -291,6 +331,38 @@ private fun DompetKuApp(
                                 activeTemplateId = state.settings.activeTemplateId,
                                 onBack = { showThemeStore = false },
                                 onSelectTemplate = { tpl -> vm.selectTemplate(tpl.id) }
+                            )
+                        }
+                    } else if (showBusinessMode) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(innerPadding)
+                        ) {
+                            BusinessScreen(
+                                state = businessState,
+                                onBack = { showBusinessMode = false },
+                                onSetPeriod = businessVm::setPeriod,
+                                onOpenProfile = { showBusinessProfileDialog = true },
+                                onAddTransaction = { type ->
+                                    businessTxInitialType = type
+                                    showBusinessTxSheet = true
+                                },
+                                onDeleteTransaction = businessVm::deleteTransaction,
+                                onMarkPaid = businessVm::markPaid,
+                                onAddProduct = {
+                                    editingBusinessProduct = null
+                                    showBusinessProductSheet = true
+                                },
+                                onEditProduct = { p ->
+                                    editingBusinessProduct = p
+                                    showBusinessProductSheet = true
+                                },
+                                onDeleteProduct = businessVm::deleteProduct,
+                                onAdjustStock = businessVm::adjustStock,
+                                onLoadSample = businessVm::loadSampleBusiness,
+                                onExportCsv = { businessCsvExportLauncher.launch("dompetku_usaha_laporan.csv") },
+                                onRequestReset = { showBusinessResetDialog = true }
                             )
                         }
                     } else {
@@ -358,7 +430,8 @@ private fun DompetKuApp(
                                                 editingTx = null
                                                 startTxTransfer = true
                                                 showTxSheet = true
-                                            }
+                                            },
+                                            onOpenBusiness = { showBusinessMode = true }
                                         )
 
                                         AppTab.MONEY -> MoneyScreen(
@@ -432,7 +505,8 @@ private fun DompetKuApp(
                                             onTogglePrivacy = vm::togglePrivacyMode,
                                             onLoadSampleData = vm::loadSampleData,
                                             onRequestReset = { showResetDialog = true },
-                                            onOpenThemeStore = { showThemeStore = true }
+                                            onOpenThemeStore = { showThemeStore = true },
+                                            onOpenBusiness = { showBusinessMode = true }
                                         )
                                     }
                                 }
@@ -522,6 +596,35 @@ private fun DompetKuApp(
                 ConfirmResetDialog(
                     onDismiss = { showResetDialog = false },
                     onConfirm = vm::resetAllData
+                )
+            }
+            // Isolated Business Mode Dialogs
+            if (showBusinessProfileDialog) {
+                BusinessProfileDialog(
+                    current = businessState.profile,
+                    onDismiss = { showBusinessProfileDialog = false },
+                    onSave = businessVm::saveProfile
+                )
+            }
+            if (showBusinessProductSheet) {
+                BusinessProductSheet(
+                    initial = editingBusinessProduct,
+                    onDismiss = { showBusinessProductSheet = false },
+                    onSave = businessVm::saveProduct
+                )
+            }
+            if (showBusinessTxSheet) {
+                BusinessTransactionSheet(
+                    initialType = businessTxInitialType,
+                    products = businessState.products,
+                    onDismiss = { showBusinessTxSheet = false },
+                    onSave = businessVm::recordTransaction
+                )
+            }
+            if (showBusinessResetDialog) {
+                ConfirmBusinessResetDialog(
+                    onDismiss = { showBusinessResetDialog = false },
+                    onConfirm = businessVm::resetBusinessData
                 )
             }
         }

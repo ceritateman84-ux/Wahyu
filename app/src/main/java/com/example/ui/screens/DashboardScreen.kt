@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -83,7 +84,8 @@ fun DashboardScreen(
     onNavigateToWealth: () -> Unit,
     onOpenThemeStore: () -> Unit,
     onAddTransaction: () -> Unit = {},
-    onTransfer: () -> Unit = {}
+    onTransfer: () -> Unit = {},
+    onOpenBusiness: () -> Unit = {}
 ) {
     val wealth = DompetKuThemeExtras.wealth
     val snap = state.snapshot
@@ -157,21 +159,75 @@ fun DashboardScreen(
                     modifier = Modifier.weight(1f)
                 )
                 QuickActionTile(
-                    icon = Icons.Rounded.Palette,
-                    label = "Tema (16)",
+                    icon = Icons.Rounded.Storefront,
+                    label = "Usaha",
                     accent = wealth.gold,
+                    testTag = "qa_business",
+                    onClick = onOpenBusiness,
+                    modifier = Modifier.weight(1f)
+                )
+                QuickActionTile(
+                    icon = Icons.Rounded.Palette,
+                    label = "Tema (19)",
+                    accent = MaterialTheme.colorScheme.primary,
                     testTag = "qa_themes",
                     onClick = onOpenThemeStore,
                     modifier = Modifier.weight(1f)
                 )
-                QuickActionTile(
-                    icon = Icons.Rounded.AutoAwesome,
-                    label = "Tanya AI",
-                    accent = MaterialTheme.colorScheme.primary,
-                    testTag = "qa_ai_coach",
-                    onClick = onNavigateToInsights,
-                    modifier = Modifier.weight(1f)
-                )
+            }
+        }
+
+        // Dedicated Business / Dagangan Workspace Banner (strictly separated from personal funds)
+        item {
+            Surface(
+                onClick = onOpenBusiness,
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("dashboard_business_banner")
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(wealth.gold.copy(alpha = 0.16f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Storefront,
+                            contentDescription = "Mode Usaha",
+                            tint = wealth.gold,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Pembukuan Usaha & Dagangan",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Menu terpisah • Laba/Rugi, HPP, Stok, Hutang & Piutang",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                        contentDescription = "Buka menu usaha",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
 

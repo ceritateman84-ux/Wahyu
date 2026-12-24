@@ -48,7 +48,8 @@ enum class MenuFontRole {
     WEALTH,
     PLAN,
     INSIGHTS,
-    THEME_STORE
+    THEME_STORE,
+    BUSINESS
 }
 
 /**
@@ -64,6 +65,7 @@ fun menuDisplayFontFamily(role: MenuFontRole, template: AppTemplate): FontFamily
         role == MenuFontRole.PLAN -> if (template.level >= 6) Outfit else CormorantGaramond
         role == MenuFontRole.INSIGHTS -> if (template.level >= 7) Orbitron else profile.headlineFamily
         role == MenuFontRole.THEME_STORE -> Cinzel
+        role == MenuFontRole.BUSINESS -> if (template.level >= 9) Cinzel else Outfit
         else -> profile.headlineFamily
     }
 }
@@ -88,6 +90,29 @@ fun rememberLevelTextShimmerBrush(
         label = "txt_shift"
     )
     val palette = when {
+        template.hasQueenCrown3DFx -> listOf(
+            Color(0xFFFBCFE8),
+            Color(0xFFFFFFFF),
+            Color(0xFFD8B4FE),
+            Color(0xFF7DD3FC),
+            Color(0xFFFFE599),
+            Color(0xFFF9A8D4)
+        )
+        template.hasKingCrown3DFx -> listOf(
+            Color(0xFFFFD66B),
+            Color(0xFFFFFFFF),
+            Color(0xFF60A5FA),
+            Color(0xFF34D399),
+            Color(0xFFFB7185),
+            Color(0xFFFFD66B)
+        )
+        template.hasThrone3DFx -> listOf(
+            Color(0xFFFFD166),
+            Color(0xFFFFFFFF),
+            Color(0xFFFB7185),
+            Color(0xFFF59E0B),
+            Color(0xFFFFE599)
+        )
         template.hasEagleSupremeFx -> listOf(
             Color(0xFFFFD66B),
             Color(0xFFFFFFFF),

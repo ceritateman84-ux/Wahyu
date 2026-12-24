@@ -164,6 +164,24 @@ enum class FontProfile(
         displayTrackingSp = 1.35f,
         headlineTrackingSp = 1.1f,
         labelTrackingSp = 0.95f
+    ),
+    THRONE_ROYAL(
+        displayLabel = "Cinzel Tahta 3D",
+        displayTrackingSp = 1.4f,
+        headlineTrackingSp = 1.2f,
+        labelTrackingSp = 1.0f
+    ),
+    KING_IMPERIAL(
+        displayLabel = "Cinzel Mahkota Raja",
+        displayTrackingSp = 1.45f,
+        headlineTrackingSp = 1.25f,
+        labelTrackingSp = 1.05f
+    ),
+    QUEEN_SUPREME(
+        displayLabel = "Playfair Ratu Diamond",
+        displayTrackingSp = 1.15f,
+        headlineTrackingSp = 1.1f,
+        labelTrackingSp = 1.1f
     );
 
     val displayFamily: FontFamily
@@ -183,6 +201,9 @@ enum class FontProfile(
             LION_SUPREME -> Cinzel
             GALAXY_COSMIC -> Orbitron
             EAGLE_MAJESTIC -> Cinzel
+            THRONE_ROYAL -> Cinzel
+            KING_IMPERIAL -> Cinzel
+            QUEEN_SUPREME -> PlayfairDisplay
         }
 
     val headlineFamily: FontFamily
@@ -202,6 +223,9 @@ enum class FontProfile(
             LION_SUPREME -> Cinzel
             GALAXY_COSMIC -> Orbitron
             EAGLE_MAJESTIC -> PlayfairDisplay
+            THRONE_ROYAL -> Cinzel
+            KING_IMPERIAL -> Cinzel
+            QUEEN_SUPREME -> CormorantGaramond
         }
 
     val bodyFamily: FontFamily
@@ -220,7 +244,10 @@ enum class FontProfile(
             LIBRA_CELESTIAL,
             LION_SUPREME,
             GALAXY_COSMIC,
-            EAGLE_MAJESTIC -> Outfit
+            EAGLE_MAJESTIC,
+            THRONE_ROYAL,
+            KING_IMPERIAL,
+            QUEEN_SUPREME -> Outfit
         }
 }
 
@@ -230,8 +257,10 @@ fun typographyFor(profile: FontProfile): Typography {
         profile == FontProfile.LIBRA_CELESTIAL ||
         profile == FontProfile.LION_SUPREME ||
         profile == FontProfile.GALAXY_COSMIC ||
-        profile == FontProfile.EAGLE_MAJESTIC
-    val displayScale = if (isCompactWideFont) 0.87f else 1f
+        profile == FontProfile.EAGLE_MAJESTIC ||
+        profile == FontProfile.THRONE_ROYAL ||
+        profile == FontProfile.KING_IMPERIAL
+    val displayScale = if (isCompactWideFont) 0.85f else 1f
     val headlineScale = if (profile == FontProfile.CYBER_FUTURISTIC || profile == FontProfile.GALAXY_COSMIC) 0.85f else 1f
 
     return Typography(

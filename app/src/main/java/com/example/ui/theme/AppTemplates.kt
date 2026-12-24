@@ -13,6 +13,12 @@ enum class EffectTier {
     SULTAN_PARTICLES  // Lvl 11-16: Naga / Libra / Singa Supreme / Galaksi Nebula / Elang Emas Maharaja
 }
 
+enum class AnimationDimension(val badge: String, val label: String) {
+    D1_LINEAR("1D", "Dimensi 1D • Garis & Kilau"),
+    D2_PLANAR("2D", "Dimensi 2D • Orbit & Bidang"),
+    D3_PERSPECTIVE("3D", "Dimensi 3D • Ruang & Perspektif")
+}
+
 enum class HeroMotif {
     STANDARD_EMERALD,        // Lvl 1
     WAVE_FILIGREE,           // Lvl 2
@@ -28,8 +34,11 @@ enum class HeroMotif {
     IMPERIAL_GOLDEN_DRAGON,  // Lvl 12
     CELESTIAL_LIBRA_SCALES,  // Lvl 13 — Mythic
     SUPREME_SOLAR_LION,      // Lvl 14 — Supreme
-    GALAXY_SPIRAL_NEBULA,    // Lvl 15 — Galaksi
-    ROYAL_GOLDEN_EAGLE       // Lvl 16 — Maharaja tertinggi!
+    GALAXY_SPIRAL_NEBULA,    // Lvl 15 — 3D Galaksi
+    ROYAL_GOLDEN_EAGLE,      // Lvl 16 — 3D Maharaja
+    ROYAL_GOLDEN_THRONE,     // Lvl 17 — 3D Kursi Tahta
+    IMPERIAL_KING_CROWN,     // Lvl 18 — 3D Mahkota Raja
+    SUPREME_QUEEN_CROWN      // Lvl 19 — 3D Mahkota Ratu Puncak!
 }
 
 data class AppTemplate(
@@ -54,6 +63,9 @@ data class AppTemplate(
     val hasLionSupremeFx: Boolean = false,
     val hasGalaxyOrbitFx: Boolean = false,
     val hasEagleSupremeFx: Boolean = false,
+    val hasThrone3DFx: Boolean = false,
+    val hasKingCrown3DFx: Boolean = false,
+    val hasQueenCrown3DFx: Boolean = false,
     // Primary brand palette
     val primaryLight: Color,
     val primaryDark: Color,
@@ -74,7 +86,24 @@ data class AppTemplate(
     val borderDark: Color,
     val particlePrimary: Color,
     val particleSecondary: Color
-)
+) {
+    val animationDimension: AnimationDimension
+        get() = when {
+            level >= 15 -> AnimationDimension.D3_PERSPECTIVE
+            level >= 7 -> AnimationDimension.D2_PLANAR
+            else -> AnimationDimension.D1_LINEAR
+        }
+
+    val depthIntensity: Float
+        get() = when {
+            level >= 19 -> 1.0f
+            level == 18 -> 0.85f
+            level == 17 -> 0.72f
+            level == 16 -> 0.58f
+            level == 15 -> 0.45f
+            else -> 0f
+        }
+}
 
 object AppTemplates {
     const val DEFAULT_ID = "emerald_standard"
@@ -611,6 +640,114 @@ object AppTemplates {
             borderDark = Color(0xFFFFD66B),
             particlePrimary = Color(0xFFFFD66B),
             particleSecondary = Color(0xFF93C5FD)
+        ),
+
+        // Level 17: KURSI TAHTA EMAS 3D!
+        AppTemplate(
+            id = "royal_golden_throne",
+            level = 17,
+            name = "Kursi Tahta Emas",
+            tierLabel = "TAHTA 3D",
+            tagline = "Singgasana emas 24K berlapis beludru merah & ruby dengan efek perspektif 3D, cincin orbit kedalaman & aura 8 lapis.",
+            forceDarkLuxury = true,
+            effectTier = EffectTier.SULTAN_PARTICLES,
+            motif = HeroMotif.ROYAL_GOLDEN_THRONE,
+            fontProfile = FontProfile.THRONE_ROYAL,
+            heroArtRes = R.drawable.img_hero_royal_throne_1798110056012,
+            hasOuterAura = true,
+            hasOrbitingDiamonds = true,
+            hasPrismaticBling = true,
+            hasThrone3DFx = true,
+            primaryLight = Color(0xFFFFD66B),
+            primaryDark = Color(0xFFFFD66B),
+            secondaryLight = Color(0xFFE11D48),
+            secondaryDark = Color(0xFFFB7185),
+            tertiaryLight = Color(0xFFF59E0B),
+            tertiaryDark = Color(0xFFFCD34D),
+            heroStart = Color(0xFF120408),
+            heroMid = Color(0xFF3A0A17),
+            heroEnd = Color(0xFF92550A),
+            accentGlow = Color(0xFFFFD166),
+            bgLight = Color(0xFF0E0306),
+            cardLight = Color(0xFF1D0A10),
+            bgDark = Color(0xFF0E0306),
+            cardDark = Color(0xFF1D0A10),
+            borderLight = Color(0xFFD97706),
+            borderDark = Color(0xFFD97706),
+            particlePrimary = Color(0xFFFFD166),
+            particleSecondary = Color(0xFFFB7185)
+        ),
+
+        // Level 18: MAHKOTA RAJA IMPERIAL 3D!
+        AppTemplate(
+            id = "imperial_king_crown",
+            level = 18,
+            name = "Mahkota Raja Imperial",
+            tierLabel = "RAJA 3D",
+            tagline = "Mahkota Raja emas 24K bertabur safir, zamrud, ruby & berlian puncak dengan giroskop 3D tiga cincin & aura 9 lapis.",
+            forceDarkLuxury = true,
+            effectTier = EffectTier.SULTAN_PARTICLES,
+            motif = HeroMotif.IMPERIAL_KING_CROWN,
+            fontProfile = FontProfile.KING_IMPERIAL,
+            heroArtRes = R.drawable.img_hero_king_crown_1798110057565,
+            hasOuterAura = true,
+            hasOrbitingDiamonds = true,
+            hasPrismaticBling = true,
+            hasKingCrown3DFx = true,
+            primaryLight = Color(0xFFFFD66B),
+            primaryDark = Color(0xFFFFD66B),
+            secondaryLight = Color(0xFF60A5FA),
+            secondaryDark = Color(0xFF93C5FD),
+            tertiaryLight = Color(0xFF34D399),
+            tertiaryDark = Color(0xFF6EE7B7),
+            heroStart = Color(0xFF030714),
+            heroMid = Color(0xFF0E1D45),
+            heroEnd = Color(0xFF926911),
+            accentGlow = Color(0xFFFFD66B),
+            bgLight = Color(0xFF030610),
+            cardLight = Color(0xFF0C1329),
+            bgDark = Color(0xFF030610),
+            cardDark = Color(0xFF0C1329),
+            borderLight = Color(0xFFFFD66B),
+            borderDark = Color(0xFFFFD66B),
+            particlePrimary = Color(0xFFFFD66B),
+            particleSecondary = Color(0xFF60A5FA)
+        ),
+
+        // Level 19: PUNCAK TERTINGGI — MAHKOTA RATU SUPREME 3D!
+        AppTemplate(
+            id = "supreme_queen_crown",
+            level = 19,
+            name = "Mahkota Ratu Supreme",
+            tierLabel = "RATU 3D",
+            tagline = "Level paling megah & tertinggi! Tiara berlian merah muda, mutiara & amethyst dengan efek 3D holografik 4 cincin, aura pelangi 10 lapis & taburan berlian penuh.",
+            forceDarkLuxury = true,
+            effectTier = EffectTier.SULTAN_PARTICLES,
+            motif = HeroMotif.SUPREME_QUEEN_CROWN,
+            fontProfile = FontProfile.QUEEN_SUPREME,
+            heroArtRes = R.drawable.img_hero_queen_crown_1798110057693,
+            hasOuterAura = true,
+            hasOrbitingDiamonds = true,
+            hasPrismaticBling = true,
+            hasQueenCrown3DFx = true,
+            primaryLight = Color(0xFFF9A8D4),
+            primaryDark = Color(0xFFFBCFE8),
+            secondaryLight = Color(0xFFC4B5FD),
+            secondaryDark = Color(0xFFD8B4FE),
+            tertiaryLight = Color(0xFFFFE599),
+            tertiaryDark = Color(0xFFFFF3C4),
+            heroStart = Color(0xFF0E0414),
+            heroMid = Color(0xFF33103D),
+            heroEnd = Color(0xFF9D4B7A),
+            accentGlow = Color(0xFFF9A8D4),
+            bgLight = Color(0xFF0A030F),
+            cardLight = Color(0xFF1A0D24),
+            bgDark = Color(0xFF0A030F),
+            cardDark = Color(0xFF1A0D24),
+            borderLight = Color(0xFFF9A8D4),
+            borderDark = Color(0xFFF9A8D4),
+            particlePrimary = Color(0xFFF9A8D4),
+            particleSecondary = Color(0xFF7DD3FC)
         )
     )
 

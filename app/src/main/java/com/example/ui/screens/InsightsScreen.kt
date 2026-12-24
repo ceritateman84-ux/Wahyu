@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AssistChip
@@ -92,7 +93,8 @@ fun InsightsScreen(
     onTogglePrivacy: () -> Unit,
     onLoadSampleData: () -> Unit,
     onRequestReset: () -> Unit,
-    onOpenThemeStore: () -> Unit
+    onOpenThemeStore: () -> Unit,
+    onOpenBusiness: () -> Unit = {}
 ) {
     var subTab by remember { mutableIntStateOf(0) }
 
@@ -135,7 +137,8 @@ fun InsightsScreen(
                 onLoadSampleData = onLoadSampleData,
                 onImportJson = onImportJson,
                 onRequestReset = onRequestReset,
-                onOpenThemeStore = onOpenThemeStore
+                onOpenThemeStore = onOpenThemeStore,
+                onOpenBusiness = onOpenBusiness
             )
         }
     }
@@ -426,7 +429,8 @@ private fun SettingsTab(
     onLoadSampleData: () -> Unit,
     onImportJson: () -> Unit,
     onRequestReset: () -> Unit,
-    onOpenThemeStore: () -> Unit
+    onOpenThemeStore: () -> Unit,
+    onOpenBusiness: () -> Unit
 ) {
     val wealth = DompetKuThemeExtras.wealth
     LazyColumn(
@@ -436,7 +440,21 @@ private fun SettingsTab(
     ) {
         item {
             SectionCard {
-                SectionHeader("Ubah Tampilan (${AppTemplates.all.size} Level)", "Semua terbuka gratis • Galaksi & Elang Emas Maharaja")
+                SectionHeader("Pembukuan Usaha (Terpisah)", "Kelola dagangan, untung/rugi, HPP, stok & tempo")
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Storefront, contentDescription = null, tint = wealth.gold)
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Buku Kas & Laba Rugi Usaha", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text("Database terpisah agar tidak bercampur uang pribadi", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    FilledTonalButton(onClick = onOpenBusiness) { Text("Buka") }
+                }
+            }
+        }
+        item {
+            SectionCard {
+                SectionHeader("Ubah Tampilan (${AppTemplates.all.size} Level)", "1D → 2D → 3D • Tahta, Mahkota Raja & Ratu")
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Palette, contentDescription = null, tint = wealth.gold)
                     Spacer(Modifier.width(12.dp))
@@ -562,7 +580,7 @@ private fun SettingsTab(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Edisi v2.0 • 16 Level • Standar hingga Elang Emas Maharaja",
+                            text = "Edisi v3.0 • 19 Level (1D → 2D → 3D) • Mahkota Ratu Supreme",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

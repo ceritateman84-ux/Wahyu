@@ -1,11 +1,19 @@
 package com.example.ui.components
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -115,8 +123,12 @@ fun WealthHeroBanner(
     val shimmerBrush = rememberHeroShimmerBrush(tpl)
     val hasOuterFx = tpl.hasOuterAura || tpl.hasMovingDragon || tpl.hasMovingButterfly ||
         tpl.hasOrbitingDiamonds || tpl.hasLibraScales || tpl.hasLionSupremeFx ||
-        tpl.hasGalaxyOrbitFx || tpl.hasEagleSupremeFx
+        tpl.hasGalaxyOrbitFx || tpl.hasEagleSupremeFx ||
+        tpl.hasThrone3DFx || tpl.hasKingCrown3DFx || tpl.hasQueenCrown3DFx
     val insetDp = when {
+        tpl.hasQueenCrown3DFx -> 14.dp
+        tpl.hasKingCrown3DFx -> 13.dp
+        tpl.hasThrone3DFx -> 12.dp
         tpl.hasEagleSupremeFx -> 12.dp
         tpl.hasGalaxyOrbitFx || tpl.hasLionSupremeFx -> 11.dp
         tpl.hasLibraScales -> 10.dp
@@ -125,6 +137,8 @@ fun WealthHeroBanner(
     }
     val cornerRadiusDp = if (hasOuterFx) 22.dp else 24.dp
     val borderWidth = when {
+        tpl.level >= 18 -> 2.8.dp
+        tpl.level >= 17 -> 2.6.dp
         tpl.level >= 15 -> 2.4.dp
         tpl.level >= 13 -> 2.2.dp
         tpl.level >= 11 -> 2.dp
@@ -133,9 +147,32 @@ fun WealthHeroBanner(
     }
     val balanceShimmer = rememberLevelTextShimmerBrush(tpl, Color.White)
 
-    // Outer Box MUST remain unclipped so the aura and animated dragon/butterflies/diamonds/libra/crown travel outside the card border.
+    // True 3D perspective breathing tilt for Level 15–19 (stronger depth each level!)
+    val depth = tpl.depthIntensity
+    val tiltInfinite = if (depth > 0f) rememberInfiniteTransition(label = "hero_3d_${tpl.id}") else null
+    val tiltPhase = tiltInfinite?.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = if (tpl.level >= 18) 5400 else 6800, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "tilt_phase"
+    )?.value ?: 0f
+    val rotX = if (depth > 0f) kotlin.math.sin(tiltPhase * 2f * kotlin.math.PI.toFloat()) * (3.2f * depth) else 0f
+    val rotY = if (depth > 0f) kotlin.math.cos(tiltPhase * 2f * kotlin.math.PI.toFloat()) * (4.6f * depth) else 0f
+
+    // Outer Box MUST remain unclipped so the aura and animated dragon/butterflies/diamonds/crowns travel outside the card border.
     Box(
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                if (depth > 0f) {
+                    rotationX = rotX
+                    rotationY = rotY
+                    cameraDistance = 12f * density
+                }
+            }
     ) {
         Box(
             modifier = Modifier
@@ -159,13 +196,15 @@ fun WealthHeroBanner(
                     )
             )
 
-            // 2. Luxury artwork layer (Emerald, Butterfly, Diamond, 24K Dragon, Libra Astral, Supreme Lion)
+            // 2. Luxury artwork layer with progressive 1D -> 2D -> 3D living motion!
             tpl.heroArtRes?.let { artRes ->
                 Image(
                     painter = painterResource(id = artRes),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.matchParentSize()
+                    modifier = Modifier
+                        .matchParentSize()
+                        .livingArtworkMotion(template = tpl, isMiniPreview = false)
                 )
                 tpl.artTint?.let { tintColor ->
                     Box(
@@ -221,7 +260,7 @@ fun WealthHeroBanner(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "KEKAYAAN BERSIH • LVL ${tpl.level}",
+                            text = "KEKAYAAN BERSIH • LVL ${tpl.level} (${tpl.animationDimension.badge})",
                             style = MaterialTheme.typography.labelMedium,
                             color = Color(0xFFE8F1EE).copy(alpha = 0.94f)
                         )
