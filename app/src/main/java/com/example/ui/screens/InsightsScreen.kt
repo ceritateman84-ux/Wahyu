@@ -60,11 +60,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.model.TransactionType
+import com.example.ui.components.ByWahyuBadge
 import com.example.ui.components.DonutBreakdownChart
 import com.example.ui.components.HealthScoreGauge
+import com.example.ui.components.MenuFontRole
 import com.example.ui.components.SectionCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.SegmentedPillBar
+import com.example.ui.components.StyledMenuHeaderRow
+import com.example.ui.theme.AppTemplates
 import com.example.ui.theme.DompetKuThemeExtras
 import com.example.ui.theme.ThemeMode
 import com.example.util.Formatters
@@ -95,15 +99,10 @@ fun InsightsScreen(
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        Text(
-            text = "Analisa & Pengaturan",
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        Text(
-            text = "Skor kesehatan, asisten keuangan, laporan & backup",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+        StyledMenuHeaderRow(
+            title = "Analisa & Pengaturan",
+            subtitle = "Skor kesehatan, asisten keuangan, laporan & backup",
+            menuRole = MenuFontRole.INSIGHTS
         )
         Spacer(Modifier.height(12.dp))
         SegmentedPillBar(
@@ -413,7 +412,7 @@ private fun SettingsTab(
     ) {
         item {
             SectionCard {
-                SectionHeader("Ubah Tampilan (12 Level)", "Tampilan makin keren & ber-efek sampai Level Sultan")
+                SectionHeader("Ubah Tampilan (${AppTemplates.all.size} Level)", "Semua terbuka gratis • termasuk Libra & Singa Raja")
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Palette, contentDescription = null, tint = wealth.gold)
                     Spacer(Modifier.width(12.dp))
@@ -424,7 +423,7 @@ private fun SettingsTab(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "${state.settings.unlockedTemplateIds.size}/12 terbuka • Aman saat Reset Data",
+                            text = "${AppTemplates.all.size}/${AppTemplates.all.size} terbuka gratis • Font: ${wealth.activeTemplate.fontProfile.displayLabel}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -521,6 +520,30 @@ private fun SettingsTab(
                         Text("${i + 1}.", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(22.dp))
                         Text(p, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                }
+            }
+        }
+        item {
+            SectionCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "DompetKu • Aplikasi oleh by.wahyu",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Edisi 14 Level • Standar hingga Singa Raja Supreme",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    ByWahyuBadge()
                 }
             }
         }

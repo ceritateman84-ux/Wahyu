@@ -24,18 +24,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,32 +45,28 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.ads.RewardedAdStatus
+import com.example.ui.components.ByWahyuBadge
 import com.example.ui.components.CardEngravingOverlay
 import com.example.ui.components.LuxuryOuterAuraAndCreatures
+import com.example.ui.components.MenuFontRole
+import com.example.ui.components.StyledMenuTitle
 import com.example.ui.components.ThemeAmbientBackground
 import com.example.ui.components.rememberHeroShimmerBrush
+import com.example.ui.components.rememberLevelTextShimmerBrush
 import com.example.ui.theme.AppTemplate
 import com.example.ui.theme.AppTemplates
-import com.example.ui.theme.DompetKuThemeExtras
 import com.example.ui.theme.HeroMotif
 
 @Composable
 fun ThemeStoreScreen(
     activeTemplateId: String,
-    unlockedIds: Set<String>,
-    adProgress: Map<String, Int>,
-    adStatus: RewardedAdStatus,
     onBack: () -> Unit,
-    onSelectTemplate: (AppTemplate) -> Unit,
-    onWatchAdForTemplate: (AppTemplate) -> Unit,
-    onReloadAd: () -> Unit
+    onSelectTemplate: (AppTemplate) -> Unit
 ) {
     val activeTemplate = AppTemplates.byId(activeTemplateId)
-    val wealth = DompetKuThemeExtras.wealth
-    val unlockedCount = unlockedIds.size
 
     Column(
         modifier = Modifier
@@ -96,14 +88,13 @@ fun ThemeStoreScreen(
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                StyledMenuTitle(
                     text = "Ubah Tampilan",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
+                    menuRole = MenuFontRole.THEME_STORE,
+                    fontSizeSp = 21f
                 )
                 Text(
-                    text = "12 level tema • $unlockedCount/12 sudah terbuka",
+                    text = "${AppTemplates.all.size} level tema • Semua terbuka gratis",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -140,7 +131,7 @@ fun ThemeStoreScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(bottom = 32.dp)
         ) {
-            // Permanent unlock guarantee banner
+            // Free unlock & creator guarantee banner
             item {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
@@ -158,105 +149,50 @@ fun ThemeStoreScreen(
                             modifier = Modifier.size(22.dp)
                         )
                         Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = "Tampilan yang sudah terbuka disimpan permanen. Saat Anda Reset Semua Data keuangan, semua tema & progres iklan tidak ikut hilang.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-            }
-
-            // AdMob Rewarded Ad status bar
-            item {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .border(1.dp, wealth.subtleBorder, RoundedCornerShape(14.dp))
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        when (adStatus) {
-                            is RewardedAdStatus.Loading -> {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Text(
-                                    text = "Menyiapkan iklan Rewarded...",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                            is RewardedAdStatus.Ready -> {
-                                Box(
-                                    modifier = Modifier
-                                        .size(10.dp)
-                                        .clip(CircleShape)
-                                        .background(wealth.income)
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Text(
-                                    text = "Iklan siap ditonton (Mode Test AdMob aktif)",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                            is RewardedAdStatus.Error -> {
-                                Text(
-                                    text = adStatus.message,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = wealth.warning,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                IconButton(onClick = onReloadAd) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Refresh,
-                                        contentDescription = "Muat ulang iklan",
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                            is RewardedAdStatus.Idle -> {
-                                Text(
-                                    text = "Ketuk Muat untuk menyiapkan iklan Rewarded.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                IconButton(onClick = onReloadAd) {
-                                    Icon(Icons.Rounded.Refresh, contentDescription = "Muat iklan")
-                                }
-                            }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Semua 14 level terbuka otomatis tanpa iklan!",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "Pilih langsung dari Standar Emerald hingga Timbangan Libra & Singa Raja Supreme. Setiap level hadir dengan bentuk font & aura berbeda.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
             }
 
-            // All 12 Progressive Templates
+            // Show all 14 progressive templates (with highest tiers highlighted)
             items(AppTemplates.all, key = { it.id }) { tpl ->
-                val isUnlocked = tpl.id in unlockedIds
                 val isActive = tpl.id == activeTemplateId
-                val watched = (adProgress[tpl.id] ?: 0).coerceAtMost(tpl.requiredAds)
-
                 TemplateLevelCard(
                     template = tpl,
-                    isUnlocked = isUnlocked,
                     isActive = isActive,
-                    watchedAds = watched,
-                    adReady = adStatus is RewardedAdStatus.Ready,
-                    onSelect = { onSelectTemplate(tpl) },
-                    onWatchAd = { onWatchAdForTemplate(tpl) }
+                    onSelect = { onSelectTemplate(tpl) }
                 )
+            }
+
+            // Creator credit footer
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    ByWahyuBadge()
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "DompetKu 14-Level Luxury Edition • by.wahyu",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
     }
@@ -265,12 +201,8 @@ fun ThemeStoreScreen(
 @Composable
 private fun TemplateLevelCard(
     template: AppTemplate,
-    isUnlocked: Boolean,
     isActive: Boolean,
-    watchedAds: Int,
-    adReady: Boolean,
-    onSelect: () -> Unit,
-    onWatchAd: () -> Unit
+    onSelect: () -> Unit
 ) {
     val shimmerBorder = if (template.level >= 9 || isActive) {
         rememberHeroShimmerBrush(template)
@@ -283,9 +215,16 @@ private fun TemplateLevelCard(
         )
     }
 
-    val hasOuterFx = template.hasOuterAura || template.hasMovingDragon || template.hasMovingButterfly || template.hasOrbitingDiamonds
-    val previewInsetDp = if (hasOuterFx) 6.dp else 0.dp
+    val hasOuterFx = template.hasOuterAura || template.hasMovingDragon || template.hasMovingButterfly ||
+        template.hasOrbitingDiamonds || template.hasLibraScales || template.hasLionSupremeFx
+    val previewInsetDp = when {
+        template.hasLionSupremeFx -> 8.dp
+        template.hasLibraScales -> 7.dp
+        hasOuterFx -> 6.dp
+        else -> 0.dp
+    }
     val previewCornerDp = 16.dp
+    val titleShimmer = rememberLevelTextShimmerBrush(template, Color.White)
 
     val effectLabel = when (template.motif) {
         HeroMotif.STANDARD_EMERALD -> "Klasik Zamrud + Kilau Halus"
@@ -300,6 +239,8 @@ private fun TemplateLevelCard(
         HeroMotif.ROYAL_EMERALD_BUTTERFLY -> "Zamrud Istana + 2 Kupu-Kupu & Aura"
         HeroMotif.CRYSTAL_DRAGON_DIAMOND -> "Art Berlian + Naga Kristal & Aura"
         HeroMotif.IMPERIAL_GOLDEN_DRAGON -> "Naga Emas 24K + Aura Api & Keliling"
+        HeroMotif.CELESTIAL_LIBRA_SCALES -> "Timbangan Libra + Aura Prisma & Beling-Beling"
+        HeroMotif.SUPREME_SOLAR_LION -> "Singa Raja + Mahkota, Komet Kembar & Aura Surya"
     }
 
     Column(
@@ -312,14 +253,21 @@ private fun TemplateLevelCard(
                 brush = shimmerBorder,
                 shape = RoundedCornerShape(22.dp)
             )
-            .clickable { if (isUnlocked) onSelect() else onWatchAd() }
+            .clickable { onSelect() }
             .padding(12.dp)
     ) {
-        // Unclipped outer container so radiating aura and moving dragon/butterflies/diamonds travel around the preview card
+        // Unclipped outer container so radiating aura and moving dragon/butterflies/diamonds/Libra/Lion Crown travel around the preview card
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(if (hasOuterFx) 114.dp else 102.dp)
+                .height(
+                    when {
+                        template.hasLionSupremeFx -> 130.dp
+                        template.hasLibraScales -> 124.dp
+                        hasOuterFx -> 114.dp
+                        else -> 102.dp
+                    }
+                )
         ) {
             Box(
                 modifier = Modifier
@@ -327,7 +275,7 @@ private fun TemplateLevelCard(
                     .padding(previewInsetDp)
                     .clip(RoundedCornerShape(previewCornerDp))
                     .border(
-                        width = if (template.level >= 11) 1.5.dp else 0.8.dp,
+                        width = if (template.level >= 13) 2.dp else if (template.level >= 11) 1.5.dp else 0.8.dp,
                         brush = if (template.level >= 7) rememberHeroShimmerBrush(template) else Brush.linearGradient(
                             listOf(Color.White.copy(alpha = 0.22f), Color.Transparent)
                         ),
@@ -360,7 +308,7 @@ private fun TemplateLevelCard(
                                 Brush.horizontalGradient(
                                     listOf(
                                         template.heroStart.copy(alpha = 0.88f),
-                                        template.heroStart.copy(alpha = 0.50f),
+                                        template.heroStart.copy(alpha = 0.48f),
                                         Color.Transparent
                                     )
                                 )
@@ -368,13 +316,11 @@ private fun TemplateLevelCard(
                     )
                 }
 
-                // Engraved filigree / royal corner brackets
                 CardEngravingOverlay(
                     template = template,
                     modifier = Modifier.matchParentSize()
                 )
 
-                // Live offline ambient effect preview
                 ThemeAmbientBackground(
                     template = template,
                     modifier = Modifier.matchParentSize()
@@ -393,7 +339,7 @@ private fun TemplateLevelCard(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(99.dp),
-                            color = Color.Black.copy(alpha = 0.45f)
+                            color = Color.Black.copy(alpha = 0.50f)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
@@ -410,43 +356,32 @@ private fun TemplateLevelCard(
                                 }
                                 Text(
                                     text = "LVL ${template.level} • ${template.tierLabel.uppercase()}",
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontFamily = template.fontProfile.bodyFamily
+                                    ),
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
                         }
 
-                        // Active / Unlocked / Locked status chip
                         Surface(
                             shape = RoundedCornerShape(99.dp),
-                            color = when {
-                                isActive -> Color(0xFF10B981)
-                                isUnlocked -> Color.White.copy(alpha = 0.25f)
-                                else -> Color.Black.copy(alpha = 0.55f)
-                            }
+                            color = if (isActive) Color(0xFF10B981) else Color.White.copy(alpha = 0.24f)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
-                                    imageVector = when {
-                                        isActive -> Icons.Rounded.CheckCircle
-                                        isUnlocked -> Icons.Rounded.AutoAwesome
-                                        else -> Icons.Rounded.Lock
-                                    },
+                                    imageVector = if (isActive) Icons.Rounded.CheckCircle else Icons.Rounded.AutoAwesome,
                                     contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(12.dp)
                                 )
                                 Spacer(Modifier.width(4.dp))
                                 Text(
-                                    text = when {
-                                        isActive -> "AKTIF"
-                                        isUnlocked -> "TERBUKA"
-                                        else -> "$watchedAds/${template.requiredAds} IKLAN"
-                                    },
+                                    text = if (isActive) "AKTIF" else "GRATIS",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold
@@ -455,18 +390,19 @@ private fun TemplateLevelCard(
                         }
                     }
 
-                    // Mini swatch dots + template title & live effect label
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.Bottom
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
+                            val titleStyle = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = template.fontProfile.displayFamily,
+                                fontWeight = FontWeight.Bold
+                            )
                             Text(
                                 text = template.name,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
+                                style = if (titleShimmer != null) titleStyle.copy(brush = titleShimmer) else titleStyle.copy(color = Color.White),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -515,70 +451,61 @@ private fun TemplateLevelCard(
 
         Spacer(Modifier.height(8.dp))
 
-        if (!isUnlocked) {
-            val frac = if (template.requiredAds > 0) watchedAds.toFloat() / template.requiredAds else 1f
-            LinearProgressIndicator(
-                progress = { frac.coerceIn(0f, 1f) },
-                color = template.accentGlow,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(7.dp)
-                    .clip(RoundedCornerShape(99.dp))
-            )
-            Spacer(Modifier.height(8.dp))
-        }
-
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = when {
-                    template.requiredAds == 0 -> "Gratis bawaan"
-                    isUnlocked -> "Tersimpan permanen"
-                    else -> "Tonton ${template.requiredAds - watchedAds} iklan lagi untuk membuka"
-                },
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f)
-            )
-            Spacer(Modifier.width(8.dp))
-            when {
-                isActive -> {
-                    FilledTonalButton(
-                        onClick = {},
-                        enabled = false
-                    ) {
-                        Text("Terpasang")
-                    }
-                }
-                isUnlocked -> {
-                    Button(
-                        onClick = onSelect,
-                        modifier = Modifier.testTag("apply_theme_${template.id}")
-                    ) {
-                        Text("Pasang")
-                    }
-                }
-                else -> {
-                    Button(
-                        onClick = onWatchAd,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (template.level == 12) Color(0xFFD4921E) else MaterialTheme.colorScheme.primary,
-                            contentColor = Color.White
+            Surface(
+                shape = RoundedCornerShape(99.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.FontDownload,
+                        contentDescription = null,
+                        tint = template.accentGlow,
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                        text = template.fontProfile.displayLabel,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontFamily = template.fontProfile.displayFamily
                         ),
-                        modifier = Modifier.testTag("unlock_theme_${template.id}")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.PlayCircle,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(if (adReady) "Tonton Iklan" else "Buka (Iklan)")
-                    }
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            if (isActive) {
+                FilledTonalButton(
+                    onClick = {},
+                    enabled = false
+                ) {
+                    Text("Terpasang")
+                }
+            } else {
+                val btnColor = when {
+                    template.hasLionSupremeFx -> Color(0xFFB45309)
+                    template.hasLibraScales -> Color(0xFF6D28D9)
+                    template.level == 12 -> Color(0xFFD4921E)
+                    else -> MaterialTheme.colorScheme.primary
+                }
+                Button(
+                    onClick = onSelect,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = btnColor,
+                        contentColor = Color.White
+                    ),
+                    modifier = Modifier.testTag("apply_theme_${template.id}")
+                ) {
+                    Text("Pasang")
                 }
             }
         }

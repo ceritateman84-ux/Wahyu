@@ -10,22 +10,24 @@ enum class EffectTier {
     AURORA_WAVE,      // Lvl 5-6: Ukiran mewah + gelombang aurora hidup
     NEON_PULSE,       // Lvl 7-8: Artwork Kupu-Kupu / Berlian + aura & orb cahaya
     METALLIC_SWEEP,   // Lvl 9-10: Artwork Platinum / Zamrud Bangsawan + kilau diagonal & ukiran sudut
-    SULTAN_PARTICLES  // Lvl 11-12: Berlian Kristal / Naga Emas 24K + aura keluar + animasi keliling kotak
+    SULTAN_PARTICLES  // Lvl 11-14: Naga / Timbangan Libra Astral / Singa Raja Emas Supreme
 }
 
 enum class HeroMotif {
-    STANDARD_EMERALD,   // Lvl 1
-    WAVE_FILIGREE,      // Lvl 2
-    MANDALA_ARCH,       // Lvl 3
-    BOTANICAL_FILIGREE, // Lvl 4
-    WATCH_GUILLOCHE,    // Lvl 5
-    AURORA_RIBBON,      // Lvl 6
-    ROSE_BUTTERFLY,     // Lvl 7
-    PRISM_DIAMOND,      // Lvl 8
-    PLATINUM_DIAMOND,   // Lvl 9
+    STANDARD_EMERALD,        // Lvl 1
+    WAVE_FILIGREE,           // Lvl 2
+    MANDALA_ARCH,            // Lvl 3
+    BOTANICAL_FILIGREE,      // Lvl 4
+    WATCH_GUILLOCHE,         // Lvl 5
+    AURORA_RIBBON,           // Lvl 6
+    ROSE_BUTTERFLY,          // Lvl 7
+    PRISM_DIAMOND,           // Lvl 8
+    PLATINUM_DIAMOND,        // Lvl 9
     ROYAL_EMERALD_BUTTERFLY, // Lvl 10
     CRYSTAL_DRAGON_DIAMOND,  // Lvl 11
-    IMPERIAL_GOLDEN_DRAGON   // Lvl 12
+    IMPERIAL_GOLDEN_DRAGON,  // Lvl 12
+    CELESTIAL_LIBRA_SCALES,  // Lvl 13 — Mythic
+    SUPREME_SOLAR_LION       // Lvl 14 — Supreme tertinggi!
 }
 
 data class AppTemplate(
@@ -34,16 +36,20 @@ data class AppTemplate(
     val name: String,
     val tierLabel: String,
     val tagline: String,
-    val requiredAds: Int,
+    val requiredAds: Int = 0, // Semua terbuka gratis otomatis!
     val forceDarkLuxury: Boolean = false,
     val effectTier: EffectTier,
     val motif: HeroMotif,
+    val fontProfile: FontProfile,
     @DrawableRes val heroArtRes: Int? = null,
     val artTint: Color? = null,
     val hasOuterAura: Boolean = false,
     val hasMovingDragon: Boolean = false,
     val hasMovingButterfly: Boolean = false,
     val hasOrbitingDiamonds: Boolean = false,
+    val hasLibraScales: Boolean = false,
+    val hasPrismaticBling: Boolean = false,
+    val hasLionSupremeFx: Boolean = false,
     // Primary brand palette
     val primaryLight: Color,
     val primaryDark: Color,
@@ -70,16 +76,16 @@ object AppTemplates {
     const val DEFAULT_ID = "emerald_standard"
 
     val all: List<AppTemplate> = listOf(
-        // Level 1: Standar (Terbuka otomatis)
+        // Level 1: Standar Emerald
         AppTemplate(
             id = "emerald_standard",
             level = 1,
             name = "Standar Emerald",
             tierLabel = "Standar",
             tagline = "Tampilan klasik zamrud elegan untuk memulai perjalanan finansial.",
-            requiredAds = 0,
             effectTier = EffectTier.NONE,
             motif = HeroMotif.STANDARD_EMERALD,
+            fontProfile = FontProfile.FINTECH_CLEAN,
             heroArtRes = R.drawable.img_wealth_hero_1797956731887,
             primaryLight = Color(0xFF0B6B4F),
             primaryDark = Color(0xFF34D399),
@@ -101,16 +107,16 @@ object AppTemplates {
             particleSecondary = Color(0xFFF0B94A)
         ),
 
-        // Level 2: 1 iklan — Ukiran Ombak Samudra
+        // Level 2: Ukiran Ombak Samudra
         AppTemplate(
             id = "ocean_classic",
             level = 2,
             name = "Biru Samudra",
             tierLabel = "Klasik",
             tagline = "Ukiran garis gelombang biru perbankan dengan kilau sudut lembut.",
-            requiredAds = 1,
             effectTier = EffectTier.NONE,
             motif = HeroMotif.WAVE_FILIGREE,
+            fontProfile = FontProfile.FINTECH_CLEAN,
             primaryLight = Color(0xFF145DA0),
             primaryDark = Color(0xFF60A5FA),
             secondaryLight = Color(0xFF0EA5E9),
@@ -131,16 +137,16 @@ object AppTemplates {
             particleSecondary = Color(0xFFBAE6FD)
         ),
 
-        // Level 3: 2 iklan — Ukiran Mandala Emas Hangat
+        // Level 3: Ukiran Mandala Emas Hangat
         AppTemplate(
             id = "caramel_sunset",
             level = 3,
             name = "Senja Karamel",
             tierLabel = "Hangat",
             tagline = "Ukiran lengkung mandala amber hangat dengan taburan bling emas halus.",
-            requiredAds = 2,
             effectTier = EffectTier.CORNER_GLOW,
             motif = HeroMotif.MANDALA_ARCH,
+            fontProfile = FontProfile.WARM_EDITORIAL,
             primaryLight = Color(0xFFB45309),
             primaryDark = Color(0xFFFBBF24),
             secondaryLight = Color(0xFFDC6803),
@@ -161,16 +167,16 @@ object AppTemplates {
             particleSecondary = Color(0xFFFED7AA)
         ),
 
-        // Level 4: 3 iklan — Ukiran Daun & Bunga Emas
+        // Level 4: Ukiran Daun & Bunga Emas
         AppTemplate(
             id = "mint_minimal",
             level = 4,
             name = "Sage Botanical",
             tierLabel = "Elegan",
             tagline = "Ukiran sulur botani elegan dengan kilau mutiara hijau lembut.",
-            requiredAds = 3,
             effectTier = EffectTier.CORNER_GLOW,
             motif = HeroMotif.BOTANICAL_FILIGREE,
+            fontProfile = FontProfile.BOTANICAL_SERIF,
             primaryLight = Color(0xFF2F6F62),
             primaryDark = Color(0xFF5EEAD4),
             secondaryLight = Color(0xFF8C6D46),
@@ -191,16 +197,16 @@ object AppTemplates {
             particleSecondary = Color(0xFFCCFBF1)
         ),
 
-        // Level 5: 4 iklan — Ukiran Jam Mewah Guilloché
+        // Level 5: Ukiran Jam Mewah Guilloché
         AppTemplate(
             id = "graphite_steel",
             level = 5,
             name = "Baja Grafit",
             tierLabel = "Modern",
-            tagline = "Ukiran dial jam tangan Swiss guilloché berpadu kilau baja perak.",
-            requiredAds = 4,
+            tagline = "Ukiran dial jam tangan Swiss guilloché berpadu font presisi modern.",
             effectTier = EffectTier.AURORA_WAVE,
             motif = HeroMotif.WATCH_GUILLOCHE,
+            fontProfile = FontProfile.SWISS_MODERN,
             primaryLight = Color(0xFF334155),
             primaryDark = Color(0xFFCBD5E1),
             secondaryLight = Color(0xFF0284C7),
@@ -221,16 +227,16 @@ object AppTemplates {
             particleSecondary = Color(0xFF38BDF8)
         ),
 
-        // Level 6: 5 iklan — Gelombang Aurora & Bintang
+        // Level 6: Gelombang Aurora & Bintang
         AppTemplate(
             id = "aurora_borealis",
             level = 6,
             name = "Aurora Borealis",
             tierLabel = "Premium",
             tagline = "Ukiran langit utara berkilau dengan gelombang aurora & bintang bling.",
-            requiredAds = 5,
             effectTier = EffectTier.AURORA_WAVE,
             motif = HeroMotif.AURORA_RIBBON,
+            fontProfile = FontProfile.AURORA_GEOMETRIC,
             primaryLight = Color(0xFF0D9488),
             primaryDark = Color(0xFF2DD4BF),
             secondaryLight = Color(0xFF7C3AED),
@@ -251,16 +257,16 @@ object AppTemplates {
             particleSecondary = Color(0xFFA78BFA)
         ),
 
-        // Level 7: 6 iklan — KUPU-KUPU PERMATA ROSE GOLD!
+        // Level 7: KUPU-KUPU PERMATA ROSE GOLD!
         AppTemplate(
             id = "sakura_executive",
             level = 7,
             name = "Kupu-Kupu Rose Gold",
             tierLabel = "Eksklusif",
             tagline = "Ilustrasi kupu-kupu permata emas berukir + animasi kupu-kupu terbang.",
-            requiredAds = 6,
             effectTier = EffectTier.NEON_PULSE,
             motif = HeroMotif.ROSE_BUTTERFLY,
+            fontProfile = FontProfile.ROSE_COUTURE,
             heroArtRes = R.drawable.img_hero_butterfly_1798048892978,
             hasMovingButterfly = true,
             primaryLight = Color(0xFF9D174D),
@@ -283,17 +289,17 @@ object AppTemplates {
             particleSecondary = Color(0xFFFDE68A)
         ),
 
-        // Level 8: 7 iklan — BERLIAN CYBER NEON + AURA!
+        // Level 8: BERLIAN CYBER NEON + AURA!
         AppTemplate(
             id = "cyber_neon",
             level = 8,
             name = "Berlian Cyber Neon",
             tierLabel = "Futuristik",
-            tagline = "Ukiran berlian prisma neon dengan aura cyan-ungu berpendar keluar.",
-            requiredAds = 7,
+            tagline = "Ukiran berlian prisma neon dengan font futuristik & aura berpendar.",
             forceDarkLuxury = true,
             effectTier = EffectTier.NEON_PULSE,
             motif = HeroMotif.PRISM_DIAMOND,
+            fontProfile = FontProfile.CYBER_FUTURISTIC,
             heroArtRes = R.drawable.img_hero_diamond_1798048892637,
             artTint = Color(0xFF8B5CF6).copy(alpha = 0.24f),
             hasOuterAura = true,
@@ -318,17 +324,17 @@ object AppTemplates {
             particleSecondary = Color(0xFFC084FC)
         ),
 
-        // Level 9: 8 iklan — BERLIAN PLATINUM OBSIDIAN!
+        // Level 9: BERLIAN PLATINUM OBSIDIAN!
         AppTemplate(
             id = "obsidian_silver",
             level = 9,
             name = "Berlian Platinum",
             tierLabel = "Elite",
             tagline = "Hitam obsidian bertabur berlian perak berkilau + kilau logam diagonal.",
-            requiredAds = 8,
             forceDarkLuxury = true,
             effectTier = EffectTier.METALLIC_SWEEP,
             motif = HeroMotif.PLATINUM_DIAMOND,
+            fontProfile = FontProfile.PLATINUM_PRECISION,
             heroArtRes = R.drawable.img_hero_diamond_1798048892637,
             artTint = Color(0xFF1E293B).copy(alpha = 0.42f),
             hasOuterAura = true,
@@ -353,17 +359,17 @@ object AppTemplates {
             particleSecondary = Color(0xFF94A3B8)
         ),
 
-        // Level 10: 9 iklan — ZAMRUD BANGSAWAN (KUPU-KUPU EMAS + UKIRAN ISTANA!)
+        // Level 10: ZAMRUD BANGSAWAN (KUPU-KUPU EMAS + UKIRAN ISTANA!)
         AppTemplate(
             id = "royal_emerald",
             level = 10,
             name = "Kupu-Kupu Bangsawan",
             tierLabel = "Bangsawan",
             tagline = "Zamrud istana berukir emas dengan aura & sepasang kupu-kupu berkilau.",
-            requiredAds = 9,
             forceDarkLuxury = true,
             effectTier = EffectTier.METALLIC_SWEEP,
             motif = HeroMotif.ROYAL_EMERALD_BUTTERFLY,
+            fontProfile = FontProfile.ROYAL_SERIF,
             heroArtRes = R.drawable.img_hero_butterfly_1798048892978,
             artTint = Color(0xFF064E3B).copy(alpha = 0.45f),
             hasOuterAura = true,
@@ -389,17 +395,17 @@ object AppTemplates {
             particleSecondary = Color(0xFF6EE7B7)
         ),
 
-        // Level 11: 10 iklan — BERLIAN & NAGA KRISTAL (AURA KELUAR + ANIMASI NAGA KRISTAL!)
+        // Level 11: BERLIAN & NAGA KRISTAL
         AppTemplate(
             id = "crystal_diamond",
             level = 11,
             name = "Naga Berlian Kristal",
             tierLabel = "Legendaris",
             tagline = "Berlian kristal penuh bling dengan aura biru keluar & naga kristal mengitari kotak.",
-            requiredAds = 10,
             forceDarkLuxury = true,
             effectTier = EffectTier.SULTAN_PARTICLES,
             motif = HeroMotif.CRYSTAL_DRAGON_DIAMOND,
+            fontProfile = FontProfile.DRAGON_CRYSTAL,
             heroArtRes = R.drawable.img_hero_diamond_1798048892637,
             hasOuterAura = true,
             hasMovingDragon = true,
@@ -424,17 +430,17 @@ object AppTemplates {
             particleSecondary = Color(0xFF38BDF8)
         ),
 
-        // Level 12: 11 iklan — ULTIMATE SULTAN NAGA EMAS 24K!
+        // Level 12: SULTAN NAGA EMAS 24K
         AppTemplate(
             id = "sultan_gold_24k",
             level = 12,
             name = "Sultan Naga Emas 24K",
             tierLabel = "SULTAN",
-            tagline = "Tahta tertinggi! Naga Emas 24K berukir mewah + aura api emas keluar & naga bergerak mengitari kotak.",
-            requiredAds = 11,
+            tagline = "Naga Emas 24K berukir mewah + aura api emas keluar & naga bergerak mengitari kotak.",
             forceDarkLuxury = true,
             effectTier = EffectTier.SULTAN_PARTICLES,
             motif = HeroMotif.IMPERIAL_GOLDEN_DRAGON,
+            fontProfile = FontProfile.SULTAN_IMPERIAL,
             heroArtRes = R.drawable.img_hero_dragon_1798048891853,
             hasOuterAura = true,
             hasMovingDragon = true,
@@ -457,8 +463,82 @@ object AppTemplates {
             borderDark = Color(0xFFB88924),
             particlePrimary = Color(0xFFFFD66B),
             particleSecondary = Color(0xFFFFF3C4)
+        ),
+
+        // Level 13: LEVEL TERTINGGI — TIMBANGAN LIBRA ASTRAL (MYTHIC!)
+        AppTemplate(
+            id = "libra_celestial",
+            level = 13,
+            name = "Timbangan Libra Astral",
+            tierLabel = "MYTHIC",
+            tagline = "Tahta tertinggi! Timbangan Libra emas & kristal kosmik dengan aura prisma keluar, kilau beling-beling & animasi bintang.",
+            forceDarkLuxury = true,
+            effectTier = EffectTier.SULTAN_PARTICLES,
+            motif = HeroMotif.CELESTIAL_LIBRA_SCALES,
+            fontProfile = FontProfile.LIBRA_CELESTIAL,
+            heroArtRes = R.drawable.img_hero_libra_scales_1798102862892,
+            hasOuterAura = true,
+            hasOrbitingDiamonds = true,
+            hasLibraScales = true,
+            hasPrismaticBling = true,
+            primaryLight = Color(0xFFF6D365),
+            primaryDark = Color(0xFFF6D365),
+            secondaryLight = Color(0xFFC084FC),
+            secondaryDark = Color(0xFFD8B4FE),
+            tertiaryLight = Color(0xFF38BDF8),
+            tertiaryDark = Color(0xFF7DD3FC),
+            heroStart = Color(0xFF060417),
+            heroMid = Color(0xFF1D1045),
+            heroEnd = Color(0xFF5B21B6),
+            accentGlow = Color(0xFFE9D5FF),
+            bgLight = Color(0xFF050313),
+            cardLight = Color(0xFF120D2A),
+            bgDark = Color(0xFF050313),
+            cardDark = Color(0xFF120D2A),
+            borderLight = Color(0xFFC084FC),
+            borderDark = Color(0xFFC084FC),
+            particlePrimary = Color(0xFFFFE599),
+            particleSecondary = Color(0xFF7DD3FC)
+        ),
+
+        // Level 14: LEVEL TERTINGGI — SINGA RAJA EMAS SUPREME!
+        AppTemplate(
+            id = "lion_king_supreme",
+            level = 14,
+            name = "Singa Raja Supreme",
+            tierLabel = "SUPREME",
+            tagline = "Tahta paling puncak! Singa Raja bermahkota ruby-emas 24K dengan aura api surya keluar, mahkota hidup, komet kembar & beling-beling berlian.",
+            forceDarkLuxury = true,
+            effectTier = EffectTier.SULTAN_PARTICLES,
+            motif = HeroMotif.SUPREME_SOLAR_LION,
+            fontProfile = FontProfile.LION_SUPREME,
+            heroArtRes = R.drawable.img_hero_lion_supreme_1798102947185,
+            hasOuterAura = true,
+            hasOrbitingDiamonds = true,
+            hasPrismaticBling = true,
+            hasLionSupremeFx = true,
+            primaryLight = Color(0xFFFFD166),
+            primaryDark = Color(0xFFFFD166),
+            secondaryLight = Color(0xFFFF4D6D),
+            secondaryDark = Color(0xFFFF6B6B),
+            tertiaryLight = Color(0xFFFFA94D),
+            tertiaryDark = Color(0xFFFFBE5C),
+            heroStart = Color(0xFF070301),
+            heroMid = Color(0xFF2B0E05),
+            heroEnd = Color(0xFF9A3412),
+            accentGlow = Color(0xFFFFC857),
+            bgLight = Color(0xFF060302),
+            cardLight = Color(0xFF160B06),
+            bgDark = Color(0xFF060302),
+            cardDark = Color(0xFF160B06),
+            borderLight = Color(0xFFFFB703),
+            borderDark = Color(0xFFFFB703),
+            particlePrimary = Color(0xFFFFD166),
+            particleSecondary = Color(0xFFFF4D6D)
         )
     )
+
+    val allIds: Set<String> = all.map { it.id }.toSet()
 
     fun byId(id: String): AppTemplate = all.firstOrNull { it.id == id } ?: all.first()
 }

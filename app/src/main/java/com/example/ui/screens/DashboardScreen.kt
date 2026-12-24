@@ -53,9 +53,11 @@ import com.example.data.model.WalletEntity
 import com.example.ui.components.DonutBreakdownChart
 import com.example.ui.components.EmptyPlaceholder
 import com.example.ui.components.KpiTile
+import com.example.ui.components.MenuFontRole
 import com.example.ui.components.MonthlyCashflowBarChart
 import com.example.ui.components.SectionCard
 import com.example.ui.components.SectionHeader
+import com.example.ui.components.StyledMenuHeaderRow
 import com.example.ui.components.TransactionRowItem
 import com.example.ui.components.WealthHeroBanner
 import com.example.ui.components.walletIcon
@@ -86,45 +88,32 @@ fun DashboardScreen(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Greeting Header
+        // Greeting Header with per-level/menu font effect & by.wahyu creator badge
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Halo, ${state.settings.userName}",
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = "Skor ${state.healthReport.totalScore}/100 • ${wealth.activeTemplate.name} (Lv.${wealth.activeTemplate.level})",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+            StyledMenuHeaderRow(
+                title = "Halo, ${state.settings.userName}",
+                subtitle = "Skor ${state.healthReport.totalScore}/100 • ${wealth.activeTemplate.name} (Lv.${wealth.activeTemplate.level})",
+                menuRole = MenuFontRole.DASHBOARD,
+                showCreatorBadge = true,
+                trailing = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = onOpenThemeStore) {
+                            Icon(
+                                imageVector = Icons.Rounded.Palette,
+                                contentDescription = "Ubah tampilan",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        IconButton(onClick = onToggleTheme) {
+                            Icon(
+                                imageVector = if (wealth.isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                                contentDescription = "Ganti tema",
+                                tint = MaterialTheme.colorScheme.onBackground
+                            )
+                        }
+                    }
                 }
-                IconButton(onClick = onOpenThemeStore) {
-                    Icon(
-                        imageVector = Icons.Rounded.Palette,
-                        contentDescription = "Ubah tampilan",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-                IconButton(onClick = onToggleTheme) {
-                    Icon(
-                        imageVector = if (wealth.isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                        contentDescription = "Ganti tema",
-                        tint = MaterialTheme.colorScheme.onBackground
-                    )
-                }
-            }
+            )
         }
 
         // Net Worth Hero Card

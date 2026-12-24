@@ -55,8 +55,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.ads.RewardedAdManager
-import com.example.ads.findActivity
 import com.example.data.model.AssetEntity
 import com.example.data.model.DebtEntity
 import com.example.data.model.SavingsGoalEntity
@@ -102,29 +100,23 @@ private enum class AppTab(
 }
 
 class MainActivity : ComponentActivity() {
-    private lateinit var rewardedAdManager: RewardedAdManager
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        rewardedAdManager = RewardedAdManager(applicationContext)
-        rewardedAdManager.initialize()
         setContent {
-            DompetKuApp(adManager = rewardedAdManager)
+            DompetKuApp()
         }
     }
 }
 
 @Composable
 private fun DompetKuApp(
-    adManager: RewardedAdManager,
     vm: DompetKuViewModel = viewModel()
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val chatMessages by vm.chatMessages.collectAsStateWithLifecycle()
     val aiLoading by vm.aiLoading.collectAsStateWithLifecycle()
     val debtStrategy by vm.debtStrategy.collectAsStateWithLifecycle()
-    val adStatus by adManager.status.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -269,7 +261,15 @@ private fun DompetKuApp(
                                             contentDescription = tab.label
                                         )
                                     },
-                                    label = { Text(tab.label, maxLines = 1) },
+                                    label = {
+                                        Text(
+                                            tab.label,
+                                            maxLines = 1,
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontFamily = if (selected) activeTemplate.fontProfile.headlineFamily else activeTemplate.fontProfile.bodyFamily
+                                            )
+                                        )
+                                    },
                                     modifier = Modifier.testTag(tab.tag)
                                 )
                             }
@@ -289,27 +289,8 @@ private fun DompetKuApp(
                         ) {
                             ThemeStoreScreen(
                                 activeTemplateId = state.settings.activeTemplateId,
-                                unlockedIds = state.settings.unlockedTemplateIds,
-                                adProgress = state.settings.templateAdProgress,
-                                adStatus = adStatus,
                                 onBack = { showThemeStore = false },
-                                onSelectTemplate = { tpl -> vm.selectTemplate(tpl.id) },
-                                onWatchAdForTemplate = { tpl ->
-                                    val activity = context.findActivity()
-                                    if (activity == null) {
-                                        vm.notifyMessage("Tidak dapat membuka iklan saat ini.")
-                                    } else {
-                                        adManager.showAd(
-                                            activity = activity,
-                                            onEarnedReward = { vm.onAdWatchedForTemplate(tpl.id) },
-                                            onUnavailable = { errMsg -> vm.notifyMessage(errMsg) },
-                                            onDismissedWithoutReward = {
-                                                vm.notifyMessage("Tonton iklan sampai selesai agar progres terbuka.")
-                                            }
-                                        )
-                                    }
-                                },
-                                onReloadAd = { adManager.loadAd() }
+                                onSelectTemplate = { tpl -> vm.selectTemplate(tpl.id) }
                             )
                         }
                     } else {
@@ -334,7 +315,15 @@ private fun DompetKuApp(
                                                     contentDescription = tab.label
                                                 )
                                             },
-                                            label = { Text(tab.label) },
+                                            label = {
+                                                Text(
+                                                    tab.label,
+                                                    maxLines = 1,
+                                                    style = MaterialTheme.typography.labelSmall.copy(
+                                                        fontFamily = if (selected) activeTemplate.fontProfile.headlineFamily else activeTemplate.fontProfile.bodyFamily
+                                                    )
+                                                )
+                                            },
                                             modifier = Modifier.testTag(tab.tag)
                                         )
                                     }
@@ -359,10 +348,7 @@ private fun DompetKuApp(
                                             onNavigateToMoney = { currentTab = AppTab.MONEY },
                                             onNavigateToInsights = { currentTab = AppTab.INSIGHTS },
                                             onNavigateToWealth = { currentTab = AppTab.WEALTH },
-                                            onOpenThemeStore = {
-                                                adManager.loadAd()
-                                                showThemeStore = true
-                                            }
+                                            onOpenThemeStore = { showThemeStore = true }
                                         )
 
                                         AppTab.MONEY -> MoneyScreen(
@@ -435,10 +421,7 @@ private fun DompetKuApp(
                                             onTogglePrivacy = vm::togglePrivacyMode,
                                             onLoadSampleData = vm::loadSampleData,
                                             onRequestReset = { showResetDialog = true },
-                                            onOpenThemeStore = {
-                                                adManager.loadAd()
-                                                showThemeStore = true
-                                            }
+                                            onOpenThemeStore = { showThemeStore = true }
                                         )
                                     }
                                 }

@@ -51,9 +51,11 @@ import com.example.data.model.DebtStrategy
 import com.example.data.model.SavingsGoalEntity
 import com.example.ui.components.DonutBreakdownChart
 import com.example.ui.components.EmptyPlaceholder
+import com.example.ui.components.MenuFontRole
 import com.example.ui.components.SectionCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.SegmentedPillBar
+import com.example.ui.components.StyledMenuHeaderRow
 import com.example.ui.theme.DompetKuThemeExtras
 import com.example.util.Formatters
 import com.example.viewmodel.DompetKuUiState
@@ -86,15 +88,10 @@ fun WealthScreen(
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        Text(
-            text = "Mesin Kekayaan",
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        Text(
-            text = "Bangun aset, capai target besar, dan lunasi utang lebih cepat",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+        StyledMenuHeaderRow(
+            title = "Mesin Kekayaan",
+            subtitle = "Bangun aset, capai target besar, dan lunasi utang lebih cepat",
+            menuRole = MenuFontRole.WEALTH
         )
         Spacer(Modifier.height(12.dp))
         SegmentedPillBar(

@@ -57,9 +57,11 @@ import com.example.data.model.TransactionType
 import com.example.data.model.WalletEntity
 import com.example.data.model.WalletType
 import com.example.ui.components.EmptyPlaceholder
+import com.example.ui.components.MenuFontRole
 import com.example.ui.components.SectionCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.SegmentedPillBar
+import com.example.ui.components.StyledMenuHeaderRow
 import com.example.ui.components.TransactionRowItem
 import com.example.ui.components.walletIcon
 import com.example.ui.theme.DompetKuThemeExtras
@@ -92,15 +94,10 @@ fun MoneyScreen(
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        Text(
-            text = "Uang & Kantong",
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        Text(
-            text = "Catat transaksi, rutinitas & multi-kantong bebas salah hitung",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+        StyledMenuHeaderRow(
+            title = "Uang & Kantong",
+            subtitle = "Catat transaksi, rutinitas & multi-kantong bebas salah hitung",
+            menuRole = MenuFontRole.MONEY
         )
         Spacer(Modifier.height(12.dp))
         SegmentedPillBar(

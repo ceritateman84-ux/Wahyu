@@ -54,9 +54,11 @@ import com.example.data.model.BudgetEntity
 import com.example.data.model.ChallengeEntity
 import com.example.ui.components.CompoundGrowthMiniChart
 import com.example.ui.components.EmptyPlaceholder
+import com.example.ui.components.MenuFontRole
 import com.example.ui.components.SectionCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.SegmentedPillBar
+import com.example.ui.components.StyledMenuHeaderRow
 import com.example.ui.theme.DompetKuThemeExtras
 import com.example.util.Formatters
 import com.example.viewmodel.DompetKuUiState
@@ -79,15 +81,10 @@ fun PlanScreen(
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        Text(
-            text = "Rencana & Strategi",
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        Text(
-            text = "Anggaran 50/30/20, kebiasaan kaya & kalkulator finansial",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+        StyledMenuHeaderRow(
+            title = "Rencana & Strategi",
+            subtitle = "Anggaran 50/30/20, kebiasaan kaya & kalkulator finansial",
+            menuRole = MenuFontRole.PLAN
         )
         Spacer(Modifier.height(12.dp))
         SegmentedPillBar(

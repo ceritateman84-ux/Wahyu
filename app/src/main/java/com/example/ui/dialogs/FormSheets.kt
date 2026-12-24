@@ -668,7 +668,7 @@ fun ConfirmResetDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Reset Semua Data?") },
-        text = { Text("Semua transaksi, kantong, target tabungan, investasi, utang, dan anggaran akan dihapus. Koleksi tampilan & progres iklan Anda TETAP TERSIMPAN permanen.") },
+        text = { Text("Semua transaksi, kantong, target tabungan, investasi, utang, dan anggaran akan dihapus. Semua 14 koleksi tampilan & tema pilihan Anda TETAP TERSEDIA.") },
         confirmButton = {
             Button(
                 onClick = { onConfirm(); onDismiss() },

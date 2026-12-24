@@ -113,16 +113,23 @@ fun WealthHeroBanner(
     val wealth = DompetKuThemeExtras.wealth
     val tpl = wealth.activeTemplate
     val shimmerBrush = rememberHeroShimmerBrush(tpl)
-    val hasOuterFx = tpl.hasOuterAura || tpl.hasMovingDragon || tpl.hasMovingButterfly || tpl.hasOrbitingDiamonds
-    val insetDp = if (hasOuterFx) 8.dp else 0.dp
+    val hasOuterFx = tpl.hasOuterAura || tpl.hasMovingDragon || tpl.hasMovingButterfly || tpl.hasOrbitingDiamonds || tpl.hasLibraScales || tpl.hasLionSupremeFx
+    val insetDp = when {
+        tpl.hasLionSupremeFx -> 11.dp
+        tpl.hasLibraScales -> 10.dp
+        hasOuterFx -> 8.dp
+        else -> 0.dp
+    }
     val cornerRadiusDp = if (hasOuterFx) 22.dp else 24.dp
     val borderWidth = when {
+        tpl.level >= 13 -> 2.2.dp
         tpl.level >= 11 -> 2.dp
         tpl.level >= 7 -> 1.5.dp
         else -> 1.dp
     }
+    val balanceShimmer = rememberLevelTextShimmerBrush(tpl, Color.White)
 
-    // Outer Box MUST remain unclipped so the aura and animated dragon/butterflies/diamonds travel outside the card border.
+    // Outer Box MUST remain unclipped so the aura and animated dragon/butterflies/diamonds/libra/crown travel outside the card border.
     Box(
         modifier = modifier.fillMaxWidth()
     ) {
@@ -148,7 +155,7 @@ fun WealthHeroBanner(
                     )
             )
 
-            // 2. Luxury artwork layer (Emerald hero, Butterfly, Diamond, Imperial 24K Dragon)
+            // 2. Luxury artwork layer (Emerald, Butterfly, Diamond, 24K Dragon, Libra Astral, Supreme Lion)
             tpl.heroArtRes?.let { artRes ->
                 Image(
                     painter = painterResource(id = artRes),
@@ -170,7 +177,7 @@ fun WealthHeroBanner(
                             Brush.horizontalGradient(
                                 listOf(
                                     tpl.heroStart.copy(alpha = if (tpl.level == 1) 0.85f else 0.88f),
-                                    tpl.heroStart.copy(alpha = if (tpl.level == 1) 0.55f else 0.52f),
+                                    tpl.heroStart.copy(alpha = if (tpl.level == 1) 0.55f else 0.48f),
                                     Color.Transparent
                                 )
                             )
@@ -178,7 +185,7 @@ fun WealthHeroBanner(
                 )
             }
 
-            // 3. Engraved filigree / corner brackets (never plain flat colors)
+            // 3. Engraved filigree / zodiac ring / royal sunburst halo
             CardEngravingOverlay(
                 template = tpl,
                 modifier = Modifier.matchParentSize()
@@ -194,7 +201,7 @@ fun WealthHeroBanner(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp)
+                    .padding(horizontal = 20.dp, vertical = if (tpl.hasLibraScales || tpl.hasLionSupremeFx) 22.dp else 20.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -224,10 +231,10 @@ fun WealthHeroBanner(
                         )
                     }
                 }
+                val balanceStyle = MaterialTheme.typography.displayMedium
                 Text(
                     text = Formatters.rupiah(netWorth, masked),
-                    style = MaterialTheme.typography.displayMedium,
-                    color = Color.White,
+                    style = if (balanceShimmer != null) balanceStyle.copy(brush = balanceShimmer) else balanceStyle.copy(color = Color.White),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -242,7 +249,7 @@ fun WealthHeroBanner(
             }
         }
 
-        // 6. Unclipped outer radiating aura + moving dragon, butterflies & orbiting diamonds around card perimeter
+        // 6. Unclipped outer radiating aura + moving dragon, butterflies, diamonds, Libra crest & Supreme Lion Crown
         if (hasOuterFx) {
             LuxuryOuterAuraAndCreatures(
                 template = tpl,
@@ -320,9 +327,12 @@ fun SectionHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
+            val tpl = DompetKuThemeExtras.wealth.activeTemplate
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontFamily = tpl.fontProfile.headlineFamily
+                ),
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold
             )

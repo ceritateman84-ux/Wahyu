@@ -151,10 +151,12 @@ fun DompetKuTheme(
         activeTemplate = template
     )
 
+    val levelTypography = typographyFor(template.fontProfile)
+
     CompositionLocalProvider(LocalWealthColors provides wealthColors) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = DompetKuTypography,
+            typography = levelTypography,
             shapes = DompetKuShapes,
             content = content
         )
