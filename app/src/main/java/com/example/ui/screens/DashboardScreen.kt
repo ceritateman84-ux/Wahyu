@@ -67,8 +67,12 @@ import com.example.ui.components.StyledMenuHeaderRow
 import com.example.ui.components.TransactionRowItem
 import com.example.ui.components.WealthHeroBanner
 import com.example.ui.components.walletIcon
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.rounded.CalendarMonth
+import com.example.ui.theme.AppTemplates
 import com.example.ui.theme.DompetKuThemeExtras
 import com.example.ui.theme.ThemeMode
+import com.example.util.DetectedCalendarEvent
 import com.example.util.Formatters
 import com.example.viewmodel.DompetKuUiState
 
@@ -85,7 +89,9 @@ fun DashboardScreen(
     onOpenThemeStore: () -> Unit,
     onAddTransaction: () -> Unit = {},
     onTransfer: () -> Unit = {},
-    onOpenBusiness: () -> Unit = {}
+    onOpenBusiness: () -> Unit = {},
+    todayEvent: DetectedCalendarEvent? = null,
+    onApplyEventTheme: (String) -> Unit = {}
 ) {
     val wealth = DompetKuThemeExtras.wealth
     val snap = state.snapshot
@@ -136,6 +142,80 @@ fun DashboardScreen(
             )
         }
 
+        // Calendar Event Theme Recommendation Banner (shown when today matches a special holiday/event)
+        if (todayEvent != null) {
+            item {
+                val eventTpl = todayEvent.template
+                val isAlreadyActive = state.settings.activeTemplateId == todayEvent.templateId
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(
+                            width = 1.dp,
+                            color = eventTpl.accentGlow.copy(alpha = 0.55f),
+                            shape = MaterialTheme.shapes.large
+                        )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(eventTpl.accentGlow.copy(alpha = 0.16f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.CalendarMonth,
+                                contentDescription = null,
+                                tint = eventTpl.accentGlow,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = todayEvent.greeting,
+                                style = MaterialTheme.typography.titleSmall.copy(
+                                    fontFamily = eventTpl.fontProfile.headlineFamily
+                                ),
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "${todayEvent.sourceLabel} • Rekomendasi: ${eventTpl.name} (Lv.${eventTpl.level})",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        FilledTonalButton(
+                            onClick = {
+                                if (isAlreadyActive) onOpenThemeStore()
+                                else onApplyEventTheme(todayEvent.templateId)
+                            },
+                            modifier = Modifier.testTag("calendar_event_theme_btn")
+                        ) {
+                            Text(
+                                text = if (isAlreadyActive) "Ganti Tema" else "Pakai Tema",
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         // Quick Action Menu Bar (1-tap shortcuts)
         item {
             Row(
@@ -168,7 +248,7 @@ fun DashboardScreen(
                 )
                 QuickActionTile(
                     icon = Icons.Rounded.Palette,
-                    label = "Tema (22)",
+                    label = "Tema (${AppTemplates.all.size})",
                     accent = MaterialTheme.colorScheme.primary,
                     testTag = "qa_themes",
                     onClick = onOpenThemeStore,
@@ -366,7 +446,7 @@ fun DashboardScreen(
                         Icon(
                             imageVector = Icons.Rounded.Speed,
                             contentDescription = null,
-                            tint = Color(0xFFF0B94A),
+                            tint = wealth.gold,
                             modifier = Modifier.size(24.dp)
                         )
                     }

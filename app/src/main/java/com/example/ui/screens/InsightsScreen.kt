@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteForever
@@ -73,6 +74,8 @@ import com.example.ui.components.StyledMenuHeaderRow
 import com.example.ui.theme.AppTemplates
 import com.example.ui.theme.DompetKuThemeExtras
 import com.example.ui.theme.ThemeMode
+import androidx.compose.ui.platform.testTag
+import com.example.util.CalendarEventDetector
 import com.example.util.Formatters
 import com.example.viewmodel.AiChatMessage
 import com.example.viewmodel.DompetKuUiState
@@ -94,7 +97,11 @@ fun InsightsScreen(
     onLoadSampleData: () -> Unit,
     onRequestReset: () -> Unit,
     onOpenThemeStore: () -> Unit,
-    onOpenBusiness: () -> Unit = {}
+    onOpenBusiness: () -> Unit = {},
+    calendarPermissionGranted: Boolean = false,
+    onRequestCalendarPermission: () -> Unit = {},
+    onToggleAutoCalendarTheme: (Boolean) -> Unit = {},
+    onCheckCalendarEvent: () -> Unit = {}
 ) {
     var subTab by remember { mutableIntStateOf(0) }
 
@@ -138,7 +145,11 @@ fun InsightsScreen(
                 onImportJson = onImportJson,
                 onRequestReset = onRequestReset,
                 onOpenThemeStore = onOpenThemeStore,
-                onOpenBusiness = onOpenBusiness
+                onOpenBusiness = onOpenBusiness,
+                calendarPermissionGranted = calendarPermissionGranted,
+                onRequestCalendarPermission = onRequestCalendarPermission,
+                onToggleAutoCalendarTheme = onToggleAutoCalendarTheme,
+                onCheckCalendarEvent = onCheckCalendarEvent
             )
         }
     }
@@ -430,7 +441,11 @@ private fun SettingsTab(
     onImportJson: () -> Unit,
     onRequestReset: () -> Unit,
     onOpenThemeStore: () -> Unit,
-    onOpenBusiness: () -> Unit
+    onOpenBusiness: () -> Unit,
+    calendarPermissionGranted: Boolean,
+    onRequestCalendarPermission: () -> Unit,
+    onToggleAutoCalendarTheme: (Boolean) -> Unit,
+    onCheckCalendarEvent: () -> Unit
 ) {
     val wealth = DompetKuThemeExtras.wealth
     LazyColumn(
@@ -454,7 +469,7 @@ private fun SettingsTab(
         }
         item {
             SectionCard {
-                SectionHeader("Ubah Tampilan (${AppTemplates.all.size} Level)", "Mewah & elegan • Imlek, Tahun Baru & Natal")
+                SectionHeader("Ubah Tampilan (${AppTemplates.all.size} Level)", "Aura makin tebal & elegan • Font mengikuti tema")
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Palette, contentDescription = null, tint = wealth.gold)
                     Spacer(Modifier.width(12.dp))
@@ -472,6 +487,84 @@ private fun SettingsTab(
                     }
                     FilledTonalButton(onClick = onOpenThemeStore) {
                         Text("Buka")
+                    }
+                }
+            }
+        }
+        item {
+            SectionCard {
+                SectionHeader(
+                    title = "Kalender & Tema Event Otomatis",
+                    subtitle = "Deteksi hari besar dari kalender HP atau jadwal offline 2025–2030"
+                )
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Rounded.CalendarMonth,
+                        contentDescription = null,
+                        tint = if (calendarPermissionGranted) wealth.income else wealth.gold
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (calendarPermissionGranted) "Izin Kalender: Aktif" else "Izin Kalender: Belum diizinkan",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = if (calendarPermissionGranted) {
+                                "Hanya baca event hari ini untuk rekomendasi tema."
+                            } else {
+                                "Tetap bekerja via jadwal hari besar bawaan (offline)."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    FilledTonalButton(
+                        onClick = if (calendarPermissionGranted) onCheckCalendarEvent else onRequestCalendarPermission,
+                        modifier = Modifier.testTag("calendar_permission_button")
+                    ) {
+                        Text(if (calendarPermissionGranted) "Cek Event" else "Izinkan")
+                    }
+                }
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 10.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Rekomendasi otomatis saat hari besar",
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                        Text(
+                            text = "Pasang otomatis 1x saat hari raya, tetap bebas diganti kapan saja.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = state.settings.autoCalendarThemeEnabled,
+                        onCheckedChange = onToggleAutoCalendarTheme,
+                        modifier = Modifier.testTag("auto_calendar_theme_switch")
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(CalendarEventDetector.allSupportedThemesSummary()) { (eventName, tplId) ->
+                        val tpl = AppTemplates.byId(tplId)
+                        Surface(
+                            shape = RoundedCornerShape(99.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        ) {
+                            Text(
+                                text = "$eventName • Lv.${tpl.level}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -580,7 +673,7 @@ private fun SettingsTab(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Edisi v4.0 • 22 Level • Imlek, Tahun Baru & Natal",
+                            text = "Edisi v7.0 • 28 Level • Kalender, Hukum & Rasi Bintang",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

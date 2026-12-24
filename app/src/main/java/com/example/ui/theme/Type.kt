@@ -200,6 +200,42 @@ enum class FontProfile(
         displayTrackingSp = 0.95f,
         headlineTrackingSp = 0.9f,
         labelTrackingSp = 0.85f
+    ),
+    VALENTINE_ROMANCE(
+        displayLabel = "Playfair Valentine Rose",
+        displayTrackingSp = 1.0f,
+        headlineTrackingSp = 0.95f,
+        labelTrackingSp = 0.9f
+    ),
+    NYEPI_SACRED(
+        displayLabel = "Cormorant Nyepi Suci",
+        displayTrackingSp = 1.15f,
+        headlineTrackingSp = 1.05f,
+        labelTrackingSp = 0.95f
+    ),
+    IDUL_FITRI_ROYAL(
+        displayLabel = "Cinzel Idul Fitri Emas",
+        displayTrackingSp = 1.3f,
+        headlineTrackingSp = 1.15f,
+        labelTrackingSp = 1.0f
+    ),
+    IDUL_ADHA_SUPREME(
+        displayLabel = "Cinzel Idul Adha Agung",
+        displayTrackingSp = 1.4f,
+        headlineTrackingSp = 1.2f,
+        labelTrackingSp = 1.05f
+    ),
+    JUSTICE_SOVEREIGN(
+        displayLabel = "Cinzel Dewi Keadilan",
+        displayTrackingSp = 1.45f,
+        headlineTrackingSp = 1.25f,
+        labelTrackingSp = 1.05f
+    ),
+    CONSTELLATION_ASTRAL(
+        displayLabel = "Cinzel Rasi Bintang",
+        displayTrackingSp = 1.5f,
+        headlineTrackingSp = 1.2f,
+        labelTrackingSp = 1.1f
     );
 
     val displayFamily: FontFamily
@@ -225,6 +261,12 @@ enum class FontProfile(
             IMLEK_IMPERIAL -> Cinzel
             NEW_YEAR_GALA -> PlayfairDisplay
             NATAL_ROYAL -> CormorantGaramond
+            VALENTINE_ROMANCE -> PlayfairDisplay
+            NYEPI_SACRED -> CormorantGaramond
+            IDUL_FITRI_ROYAL -> Cinzel
+            IDUL_ADHA_SUPREME -> Cinzel
+            JUSTICE_SOVEREIGN -> Cinzel
+            CONSTELLATION_ASTRAL -> Cinzel
         }
 
     val headlineFamily: FontFamily
@@ -250,6 +292,12 @@ enum class FontProfile(
             IMLEK_IMPERIAL -> PlayfairDisplay
             NEW_YEAR_GALA -> Cinzel
             NATAL_ROYAL -> Cinzel
+            VALENTINE_ROMANCE -> CormorantGaramond
+            NYEPI_SACRED -> Cinzel
+            IDUL_FITRI_ROYAL -> PlayfairDisplay
+            IDUL_ADHA_SUPREME -> CormorantGaramond
+            JUSTICE_SOVEREIGN -> PlayfairDisplay
+            CONSTELLATION_ASTRAL -> Outfit
         }
 
     val bodyFamily: FontFamily
@@ -260,7 +308,10 @@ enum class FontProfile(
             ROSE_COUTURE,
             ROYAL_SERIF,
             SULTAN_IMPERIAL,
-            NATAL_ROYAL -> PlusJakartaSans
+            NATAL_ROYAL,
+            NYEPI_SACRED,
+            IDUL_FITRI_ROYAL,
+            CONSTELLATION_ASTRAL -> PlusJakartaSans
             SWISS_MODERN,
             AURORA_GEOMETRIC,
             CYBER_FUTURISTIC,
@@ -274,7 +325,10 @@ enum class FontProfile(
             KING_IMPERIAL,
             QUEEN_SUPREME,
             IMLEK_IMPERIAL,
-            NEW_YEAR_GALA -> Outfit
+            NEW_YEAR_GALA,
+            VALENTINE_ROMANCE,
+            IDUL_ADHA_SUPREME,
+            JUSTICE_SOVEREIGN -> Outfit
         }
 }
 
@@ -287,7 +341,11 @@ fun typographyFor(profile: FontProfile): Typography {
         profile == FontProfile.EAGLE_MAJESTIC ||
         profile == FontProfile.THRONE_ROYAL ||
         profile == FontProfile.KING_IMPERIAL ||
-        profile == FontProfile.IMLEK_IMPERIAL
+        profile == FontProfile.IMLEK_IMPERIAL ||
+        profile == FontProfile.IDUL_FITRI_ROYAL ||
+        profile == FontProfile.IDUL_ADHA_SUPREME ||
+        profile == FontProfile.JUSTICE_SOVEREIGN ||
+        profile == FontProfile.CONSTELLATION_ASTRAL
     val displayScale = if (isCompactWideFont) 0.85f else 1f
     val headlineScale = if (profile == FontProfile.CYBER_FUTURISTIC || profile == FontProfile.GALAXY_COSMIC) 0.85f else 1f
 

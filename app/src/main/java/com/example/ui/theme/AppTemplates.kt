@@ -10,7 +10,7 @@ enum class EffectTier {
     AURORA_WAVE,      // Lvl 5-6: Ukiran mewah + gelombang aurora hidup
     NEON_PULSE,       // Lvl 7-8: Artwork Kupu-Kupu / Berlian + aura & orb cahaya
     METALLIC_SWEEP,   // Lvl 9-10: Artwork Platinum / Zamrud Bangsawan + kilau diagonal & ukiran sudut
-    SULTAN_PARTICLES  // Lvl 11-22: Naga / Libra / Singa / Galaksi / Elang / Tahta / Mahkota / Imlek / Tahun Baru / Natal
+    SULTAN_PARTICLES  // Lvl 11-26: Naga / Libra / Singa / Galaksi / Elang / Tahta / Mahkota / Imlek / Tahun Baru / Natal / Valentine / Nyepi / Idul Fitri / Idul Adha
 }
 
 enum class HeroMotif {
@@ -35,7 +35,13 @@ enum class HeroMotif {
     SUPREME_QUEEN_CROWN,     // Lvl 19 — Mahkota Ratu
     IMLEK_ROYAL_LANTERN,     // Lvl 20 — Imlek Istana Emas
     NEW_YEAR_GALA,           // Lvl 21 — Tahun Baru Gala
-    NATAL_ROYAL_EVE          // Lvl 22 — Natal Katedral Emas
+    NATAL_ROYAL_EVE,         // Lvl 22 — Natal Katedral Emas
+    VALENTINE_ROYAL_HEART,   // Lvl 23 — Hari Valentine
+    NYEPI_SACRED_SILENCE,    // Lvl 24 — Hari Raya Nyepi
+    IDUL_FITRI_ROYAL,        // Lvl 25 — Idul Fitri / Lebaran
+    IDUL_ADHA_SUPREME,       // Lvl 26 — Idul Adha Puncak Agung
+    LADY_JUSTICE_SOVEREIGN,  // Lvl 27 — Hukum & Dewi Keadilan Agung
+    CELESTIAL_CONSTELLATION  // Lvl 28 — Rasi Bintang Celestial
 }
 
 data class AppTemplate(
@@ -66,6 +72,13 @@ data class AppTemplate(
     val hasImlekFx: Boolean = false,
     val hasNewYearFx: Boolean = false,
     val hasNatalFx: Boolean = false,
+    val hasValentineFx: Boolean = false,
+    val hasNyepiFx: Boolean = false,
+    val hasIdulFitriFx: Boolean = false,
+    val hasIdulAdhaFx: Boolean = false,
+    val hasLadyJusticeFx: Boolean = false,
+    val hasConstellationFx: Boolean = false,
+    val calendarEventLabel: String? = null,
     // Primary brand palette
     val primaryLight: Color,
     val primaryDark: Color,
@@ -749,6 +762,7 @@ object AppTemplates {
             hasOrbitingDiamonds = true,
             hasPrismaticBling = true,
             hasImlekFx = true,
+            calendarEventLabel = "Imlek • Tahun Baru Lunar",
             primaryLight = Color(0xFFFFD166),
             primaryDark = Color(0xFFFFD166),
             secondaryLight = Color(0xFFE11D48),
@@ -785,6 +799,7 @@ object AppTemplates {
             hasOrbitingDiamonds = true,
             hasPrismaticBling = true,
             hasNewYearFx = true,
+            calendarEventLabel = "1 Jan • Tahun Baru",
             primaryLight = Color(0xFFFDE68A),
             primaryDark = Color(0xFFFDE68A),
             secondaryLight = Color(0xFFE2E8F0),
@@ -821,6 +836,7 @@ object AppTemplates {
             hasOrbitingDiamonds = true,
             hasPrismaticBling = true,
             hasNatalFx = true,
+            calendarEventLabel = "25 Des • Natal",
             primaryLight = Color(0xFFFDE68A),
             primaryDark = Color(0xFFFDE68A),
             secondaryLight = Color(0xFF34D399),
@@ -839,6 +855,226 @@ object AppTemplates {
             borderDark = Color(0xFFFDE68A),
             particlePrimary = Color(0xFFFFE599),
             particleSecondary = Color(0xFFFFFFFF)
+        ),
+
+        // Level 23: HARI VALENTINE — ROSE QUARTZ & VELVET
+        AppTemplate(
+            id = "valentine_royal",
+            level = 23,
+            name = "Valentine Velvet Rose",
+            tierLabel = "VALENTINE",
+            tagline = "Kemewahan penuh kasih! Hati kristal rose-quartz berukir emas 24K, mawar beludru merah tua, mutiara & aura tebal lembut 5 lapis.",
+            forceDarkLuxury = true,
+            effectTier = EffectTier.SULTAN_PARTICLES,
+            motif = HeroMotif.VALENTINE_ROYAL_HEART,
+            fontProfile = FontProfile.VALENTINE_ROMANCE,
+            heroArtRes = R.drawable.img_hero_valentine_royal_1798122679681,
+            hasOuterAura = true,
+            hasOrbitingDiamonds = true,
+            hasPrismaticBling = true,
+            hasValentineFx = true,
+            calendarEventLabel = "14 Feb • Valentine",
+            primaryLight = Color(0xFFF9A8D4),
+            primaryDark = Color(0xFFFBCFE8),
+            secondaryLight = Color(0xFFE11D48),
+            secondaryDark = Color(0xFFFB7185),
+            tertiaryLight = Color(0xFFFDE68A),
+            tertiaryDark = Color(0xFFFFE599),
+            heroStart = Color(0xFF14040A),
+            heroMid = Color(0xFF3E0A1D),
+            heroEnd = Color(0xFF881337),
+            accentGlow = Color(0xFFFDA4AF),
+            bgLight = Color(0xFF100308),
+            cardLight = Color(0xFF210812),
+            bgDark = Color(0xFF100308),
+            cardDark = Color(0xFF210812),
+            borderLight = Color(0xFFFB7185),
+            borderDark = Color(0xFFFB7185),
+            particlePrimary = Color(0xFFFBCFE8),
+            particleSecondary = Color(0xFFFFE599)
+        ),
+
+        // Level 24: HARI RAYA NYEPI — HENING SUCI BALI
+        AppTemplate(
+            id = "nyepi_sacred",
+            level = 24,
+            name = "Nyepi Hening Suci",
+            tierLabel = "NYEPI",
+            tagline = "Keagungan malam sunyi Bali! Candi Bentar berlapis emas di atas air cermin, bulan sabit platina, bunga kamboja emas & aura sakral tebal 6 lapis.",
+            forceDarkLuxury = true,
+            effectTier = EffectTier.SULTAN_PARTICLES,
+            motif = HeroMotif.NYEPI_SACRED_SILENCE,
+            fontProfile = FontProfile.NYEPI_SACRED,
+            heroArtRes = R.drawable.img_hero_nyepi_sacred_1798122681139,
+            hasOuterAura = true,
+            hasOrbitingDiamonds = true,
+            hasPrismaticBling = true,
+            hasNyepiFx = true,
+            calendarEventLabel = "Hari Raya Nyepi",
+            primaryLight = Color(0xFFE2E8F0),
+            primaryDark = Color(0xFFF1F5F9),
+            secondaryLight = Color(0xFFFBBF24),
+            secondaryDark = Color(0xFFFDE68A),
+            tertiaryLight = Color(0xFF818CF8),
+            tertiaryDark = Color(0xFFA5B4FC),
+            heroStart = Color(0xFF040712),
+            heroMid = Color(0xFF0D142B),
+            heroEnd = Color(0xFF312E59),
+            accentGlow = Color(0xFFFDE68A),
+            bgLight = Color(0xFF04060E),
+            cardLight = Color(0xFF0C1022),
+            bgDark = Color(0xFF04060E),
+            cardDark = Color(0xFF0C1022),
+            borderLight = Color(0xFFD4AF37),
+            borderDark = Color(0xFFD4AF37),
+            particlePrimary = Color(0xFFFDE68A),
+            particleSecondary = Color(0xFFE2E8F0)
+        ),
+
+        // Level 25: HARI RAYA IDUL FITRI — LEBARAN ZAMRUD EMAS
+        AppTemplate(
+            id = "idul_fitri_royal",
+            level = 25,
+            name = "Idul Fitri Istana",
+            tierLabel = "IDUL FITRI",
+            tagline = "Malam kemenangan nan megah! Bulan sabit emas 24K, lentera fanous filigree, ketupat emas & lengkung arabesque dengan aura zamrud-emas tebal 7 lapis.",
+            forceDarkLuxury = true,
+            effectTier = EffectTier.SULTAN_PARTICLES,
+            motif = HeroMotif.IDUL_FITRI_ROYAL,
+            fontProfile = FontProfile.IDUL_FITRI_ROYAL,
+            heroArtRes = R.drawable.img_hero_idul_fitri_royal_1798122681987,
+            hasOuterAura = true,
+            hasOrbitingDiamonds = true,
+            hasPrismaticBling = true,
+            hasIdulFitriFx = true,
+            calendarEventLabel = "Lebaran Idul Fitri",
+            primaryLight = Color(0xFF34D399),
+            primaryDark = Color(0xFF6EE7B7),
+            secondaryLight = Color(0xFFF5C451),
+            secondaryDark = Color(0xFFFFE599),
+            tertiaryLight = Color(0xFF10B981),
+            tertiaryDark = Color(0xFFA7F3D0),
+            heroStart = Color(0xFF02140E),
+            heroMid = Color(0xFF063829),
+            heroEnd = Color(0xFF9C721A),
+            accentGlow = Color(0xFFFFD66B),
+            bgLight = Color(0xFF03110C),
+            cardLight = Color(0xFF09221A),
+            bgDark = Color(0xFF03110C),
+            cardDark = Color(0xFF09221A),
+            borderLight = Color(0xFFFFD66B),
+            borderDark = Color(0xFFFFD66B),
+            particlePrimary = Color(0xFFFFD66B),
+            particleSecondary = Color(0xFF6EE7B7)
+        ),
+
+        // Level 26: PUNCAK TERTINGGI — HARI RAYA IDUL ADHA AGUNG
+        AppTemplate(
+            id = "idul_adha_royal",
+            level = 26,
+            name = "Idul Adha Agung",
+            tierLabel = "IDUL ADHA",
+            tagline = "Level tertinggi & termegah! Gerbang lengkung arabesque emas 24K di atas obsidian-safir dengan bulan sabit agung, lampu gantung kristal & aura sutra tebal 8 lapis.",
+            forceDarkLuxury = true,
+            effectTier = EffectTier.SULTAN_PARTICLES,
+            motif = HeroMotif.IDUL_ADHA_SUPREME,
+            fontProfile = FontProfile.IDUL_ADHA_SUPREME,
+            heroArtRes = R.drawable.img_hero_idul_adha_royal_1798122681977,
+            hasOuterAura = true,
+            hasOrbitingDiamonds = true,
+            hasPrismaticBling = true,
+            hasIdulAdhaFx = true,
+            calendarEventLabel = "Lebaran Idul Adha",
+            primaryLight = Color(0xFFFFD66B),
+            primaryDark = Color(0xFFFFE599),
+            secondaryLight = Color(0xFF60A5FA),
+            secondaryDark = Color(0xFF93C5FD),
+            tertiaryLight = Color(0xFFF59E0B),
+            tertiaryDark = Color(0xFFFDE68A),
+            heroStart = Color(0xFF030714),
+            heroMid = Color(0xFF0E1B3A),
+            heroEnd = Color(0xFF9C721A),
+            accentGlow = Color(0xFFFFD66B),
+            bgLight = Color(0xFF030611),
+            cardLight = Color(0xFF0B1328),
+            bgDark = Color(0xFF030611),
+            cardDark = Color(0xFF0B1328),
+            borderLight = Color(0xFFFFD66B),
+            borderDark = Color(0xFFFFD66B),
+            particlePrimary = Color(0xFFFFE599),
+            particleSecondary = Color(0xFF93C5FD)
+        ),
+
+        // Level 27: DEWI KEADILAN AGUNG (HUKUM & WIBAWA)
+        AppTemplate(
+            id = "lady_justice_royal",
+            level = 27,
+            name = "Dewi Keadilan Agung",
+            tierLabel = "KEADILAN",
+            tagline = "Simbol wibawa & keadilan tertinggi! Patung Dewi Keadilan emas 24K & marmer obsidian dengan timbangan emas bergerak seimbang, daun laurel emas & aura agung 9 lapis.",
+            forceDarkLuxury = true,
+            effectTier = EffectTier.SULTAN_PARTICLES,
+            motif = HeroMotif.LADY_JUSTICE_SOVEREIGN,
+            fontProfile = FontProfile.JUSTICE_SOVEREIGN,
+            heroArtRes = R.drawable.img_hero_lady_justice_1798123278034,
+            hasOuterAura = true,
+            hasOrbitingDiamonds = true,
+            hasPrismaticBling = true,
+            hasLadyJusticeFx = true,
+            primaryLight = Color(0xFFFFD66B),
+            primaryDark = Color(0xFFFFE599),
+            secondaryLight = Color(0xFF9F1239),
+            secondaryDark = Color(0xFFFB7185),
+            tertiaryLight = Color(0xFFD4AF37),
+            tertiaryDark = Color(0xFFFDE68A),
+            heroStart = Color(0xFF06070B),
+            heroMid = Color(0xFF1A1416),
+            heroEnd = Color(0xFF5C3A10),
+            accentGlow = Color(0xFFFFD66B),
+            bgLight = Color(0xFF06070A),
+            cardLight = Color(0xFF141114),
+            bgDark = Color(0xFF06070A),
+            cardDark = Color(0xFF141114),
+            borderLight = Color(0xFFD4AF37),
+            borderDark = Color(0xFFD4AF37),
+            particlePrimary = Color(0xFFFFE599),
+            particleSecondary = Color(0xFFFB7185)
+        ),
+
+        // Level 28: RASI BINTANG CELESTIAL (BOLA ARMILLARY & PETA BINTANG)
+        AppTemplate(
+            id = "constellation_celestial",
+            level = 28,
+            name = "Rasi Bintang Celestial",
+            tierLabel = "ASTRAL",
+            tagline = "Peta rasi bintang & bola armillary emas 24K di angkasa safir-obsidian dengan garis bintang menyala, astrolabe berputar & aura kosmik agung 10 lapis.",
+            forceDarkLuxury = true,
+            effectTier = EffectTier.SULTAN_PARTICLES,
+            motif = HeroMotif.CELESTIAL_CONSTELLATION,
+            fontProfile = FontProfile.CONSTELLATION_ASTRAL,
+            heroArtRes = R.drawable.img_hero_constellation_pure_1798124174722,
+            hasOuterAura = true,
+            hasOrbitingDiamonds = true,
+            hasPrismaticBling = true,
+            hasConstellationFx = true,
+            primaryLight = Color(0xFF38BDF8),
+            primaryDark = Color(0xFF7DD3FC),
+            secondaryLight = Color(0xFFD4AF37),
+            secondaryDark = Color(0xFFFFE599),
+            tertiaryLight = Color(0xFF9333EA),
+            tertiaryDark = Color(0xFFC084FC),
+            heroStart = Color(0xFF030612),
+            heroMid = Color(0xFF0B1433),
+            heroEnd = Color(0xFF2B1C52),
+            accentGlow = Color(0xFF7DD3FC),
+            bgLight = Color(0xFF030612),
+            cardLight = Color(0xFF0B1126),
+            bgDark = Color(0xFF030612),
+            cardDark = Color(0xFF0B1126),
+            borderLight = Color(0xFF7DD3FC),
+            borderDark = Color(0xFF7DD3FC),
+            particlePrimary = Color(0xFF7DD3FC),
+            particleSecondary = Color(0xFFFFE599)
         )
     )
 

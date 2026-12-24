@@ -21,9 +21,11 @@ data class UserSettings(
     val privacyMode: Boolean = false,
     val goldPricePerGram: Long = 1_550_000L,
     val hasSeededDefaults: Boolean = false,
-    // Semua 14 level tema otomatis terbuka gratis & tetap aman saat Reset Semua Data!
+    // Semua 26 level tema otomatis terbuka gratis & tetap aman saat Reset Semua Data!
     val activeTemplateId: String = AppTemplates.DEFAULT_ID,
-    val unlockedTemplateIds: Set<String> = AppTemplates.allIds
+    val unlockedTemplateIds: Set<String> = AppTemplates.allIds,
+    val autoCalendarThemeEnabled: Boolean = true,
+    val lastAutoAppliedEventKey: String = ""
 )
 
 class UserPreferences(private val context: Context) {
@@ -34,6 +36,8 @@ class UserPreferences(private val context: Context) {
         val GOLD_PRICE = longPreferencesKey("gold_price_per_gram")
         val SEEDED_DEFAULTS = booleanPreferencesKey("seeded_defaults")
         val ACTIVE_TEMPLATE = stringPreferencesKey("active_template_id")
+        val AUTO_CALENDAR_THEME = booleanPreferencesKey("auto_calendar_theme")
+        val LAST_AUTO_EVENT_KEY = stringPreferencesKey("last_auto_event_key")
     }
 
     val settingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
@@ -51,7 +55,9 @@ class UserPreferences(private val context: Context) {
             goldPricePerGram = prefs[Keys.GOLD_PRICE] ?: 1_550_000L,
             hasSeededDefaults = prefs[Keys.SEEDED_DEFAULTS] ?: false,
             activeTemplateId = activeId,
-            unlockedTemplateIds = allUnlocked
+            unlockedTemplateIds = allUnlocked,
+            autoCalendarThemeEnabled = prefs[Keys.AUTO_CALENDAR_THEME] ?: true,
+            lastAutoAppliedEventKey = prefs[Keys.LAST_AUTO_EVENT_KEY] ?: ""
         )
     }
 
@@ -80,6 +86,21 @@ class UserPreferences(private val context: Context) {
         if (templateId in AppTemplates.allIds) {
             context.dataStore.edit { prefs ->
                 prefs[Keys.ACTIVE_TEMPLATE] = templateId
+            }
+        }
+    }
+
+    suspend fun setAutoCalendarThemeEnabled(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.AUTO_CALENDAR_THEME] = enabled
+        }
+    }
+
+    suspend fun applyAutoEventTemplate(eventKey: String, templateId: String) {
+        if (templateId in AppTemplates.allIds) {
+            context.dataStore.edit { prefs ->
+                prefs[Keys.ACTIVE_TEMPLATE] = templateId
+                prefs[Keys.LAST_AUTO_EVENT_KEY] = eventKey
             }
         }
     }

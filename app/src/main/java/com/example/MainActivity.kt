@@ -1,5 +1,6 @@
 package com.example
 
+import android.Manifest
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -29,17 +30,22 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.EventNote
 import androidx.compose.material.icons.rounded.Savings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -88,6 +94,7 @@ import com.example.ui.screens.WealthScreen
 import com.example.ui.theme.AppTemplates
 import com.example.ui.theme.DompetKuTheme
 import com.example.ui.theme.ThemeMode
+import com.example.util.CalendarEventDetector
 import com.example.viewmodel.BusinessViewModel
 import com.example.viewmodel.DompetKuViewModel
 import kotlinx.coroutines.Dispatchers
@@ -127,15 +134,38 @@ private fun DompetKuApp(
     val chatMessages by vm.chatMessages.collectAsStateWithLifecycle()
     val aiLoading by vm.aiLoading.collectAsStateWithLifecycle()
     val debtStrategy by vm.debtStrategy.collectAsStateWithLifecycle()
+    val todayCalendarEvent by vm.todayCalendarEvent.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
+    var calendarPermissionGranted by remember {
+        mutableStateOf(CalendarEventDetector.hasCalendarPermission(context))
+    }
+    var showCalendarRationale by remember {
+        mutableStateOf(!calendarPermissionGranted)
+    }
+    val calendarPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        calendarPermissionGranted = granted
+        showCalendarRationale = false
+        if (granted) {
+            vm.checkAndApplyTodayCalendarEvent(forceApply = false)
+            vm.notifyMessage("Izin kalender aktif! Hari besar akan otomatis direkomendasikan.")
+        } else {
+            vm.notifyMessage("Izin kalender dilewati. Jadwal hari besar offline tetap aktif.")
+        }
+    }
+
     val activeTemplate = remember(state.settings.activeTemplateId) {
         AppTemplates.byId(state.settings.activeTemplateId)
     }
 
+    LaunchedEffect(Unit) {
+        vm.checkAndApplyTodayCalendarEvent(forceApply = false)
+    }
     LaunchedEffect(Unit) {
         vm.messages.collect { msg ->
             snackbarHostState.showSnackbar(msg)
@@ -278,6 +308,7 @@ private fun DompetKuApp(
                             },
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
+                            shape = MaterialTheme.shapes.medium,
                             modifier = Modifier.testTag("fab_add_transaction")
                         ) {
                             Icon(Icons.Rounded.Add, contentDescription = "Tambah transaksi")
@@ -288,7 +319,8 @@ private fun DompetKuApp(
                     if (!useRail && !showThemeStore && !showBusinessMode) {
                         NavigationBar(
                             windowInsets = WindowInsets.navigationBars,
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                            tonalElevation = 0.dp
                         ) {
                             AppTab.entries.forEach { tab ->
                                 val selected = currentTab == tab
@@ -310,6 +342,13 @@ private fun DompetKuApp(
                                             )
                                         )
                                     },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                    ),
                                     modifier = Modifier.testTag(tab.tag)
                                 )
                             }
@@ -318,7 +357,7 @@ private fun DompetKuApp(
                 }
             ) { innerPadding ->
                 Box(modifier = Modifier.fillMaxSize()) {
-                    // Full-app 100% offline ambient effects scaling from Level 1 -> Level 22 (Imlek, Tahun Baru & Natal)!
+                    // Full-app 100% offline ambient effects scaling from Level 1 -> Level 28 (Constellation Celestial)!
                     ThemeAmbientBackground(template = activeTemplate)
 
                     if (showThemeStore) {
@@ -396,6 +435,13 @@ private fun DompetKuApp(
                                                     )
                                                 )
                                             },
+                                            colors = NavigationRailItemDefaults.colors(
+                                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                            ),
                                             modifier = Modifier.testTag(tab.tag)
                                         )
                                     }
@@ -431,7 +477,9 @@ private fun DompetKuApp(
                                                 startTxTransfer = true
                                                 showTxSheet = true
                                             },
-                                            onOpenBusiness = { showBusinessMode = true }
+                                            onOpenBusiness = { showBusinessMode = true },
+                                            todayEvent = todayCalendarEvent,
+                                            onApplyEventTheme = { tplId -> vm.selectTemplate(tplId) }
                                         )
 
                                         AppTab.MONEY -> MoneyScreen(
@@ -506,7 +554,15 @@ private fun DompetKuApp(
                                             onLoadSampleData = vm::loadSampleData,
                                             onRequestReset = { showResetDialog = true },
                                             onOpenThemeStore = { showThemeStore = true },
-                                            onOpenBusiness = { showBusinessMode = true }
+                                            onOpenBusiness = { showBusinessMode = true },
+                                            calendarPermissionGranted = calendarPermissionGranted,
+                                            onRequestCalendarPermission = {
+                                                calendarPermissionLauncher.launch(Manifest.permission.READ_CALENDAR)
+                                            },
+                                            onToggleAutoCalendarTheme = vm::setAutoCalendarThemeEnabled,
+                                            onCheckCalendarEvent = {
+                                                vm.checkAndApplyTodayCalendarEvent(forceApply = true)
+                                            }
                                         )
                                     }
                                 }
@@ -625,6 +681,36 @@ private fun DompetKuApp(
                 ConfirmBusinessResetDialog(
                     onDismiss = { showBusinessResetDialog = false },
                     onConfirm = businessVm::resetBusinessData
+                )
+            }
+            if (showCalendarRationale && !calendarPermissionGranted) {
+                AlertDialog(
+                    onDismissRequest = { showCalendarRationale = false },
+                    title = { Text("Izinkan Akses Kalender?") },
+                    text = {
+                        Text(
+                            "DompetKu hanya membaca event hari ini untuk merekomendasikan tema otomatis saat hari besar seperti Tahun Baru, Imlek, Valentine, Nyepi, Idul Fitri, Idul Adha, dan Natal. Anda tetap bebas mengganti tema kapan saja."
+                        )
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                showCalendarRationale = false
+                                calendarPermissionLauncher.launch(Manifest.permission.READ_CALENDAR)
+                            },
+                            modifier = Modifier.testTag("calendar_rationale_allow")
+                        ) {
+                            Text("Izinkan")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = { showCalendarRationale = false },
+                            modifier = Modifier.testTag("calendar_rationale_skip")
+                        ) {
+                            Text("Nanti Saja")
+                        }
+                    }
                 )
             }
         }

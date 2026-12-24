@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -177,11 +178,41 @@ class DompetKuViewModel @JvmOverloads constructor(
         _debtStrategy.value = strategy
     }
 
-    // 16-Level Templates (semua terbuka gratis otomatis, pilihan tersimpan aman saat Reset Semua Data)
+    // 26-Level Templates (semua terbuka gratis otomatis, pilihan tersimpan aman saat Reset Semua Data)
+    private val _todayCalendarEvent = MutableStateFlow<com.example.util.DetectedCalendarEvent?>(null)
+    val todayCalendarEvent: StateFlow<com.example.util.DetectedCalendarEvent?> = _todayCalendarEvent.asStateFlow()
+
     fun selectTemplate(templateId: String) = viewModelScope.launch {
         prefs.setActiveTemplate(templateId)
         val tpl = com.example.ui.theme.AppTemplates.byId(templateId)
         _messages.tryEmit("Tampilan '${tpl.name}' (Lv.${tpl.level}) aktif!")
+    }
+
+    fun setAutoCalendarThemeEnabled(enabled: Boolean) = viewModelScope.launch {
+        prefs.setAutoCalendarThemeEnabled(enabled)
+        _messages.tryEmit(
+            if (enabled) "Rekomendasi tema event kalender diaktifkan."
+            else "Rekomendasi tema event otomatis dimatikan."
+        )
+        if (enabled) checkAndApplyTodayCalendarEvent(forceApply = false)
+    }
+
+    fun checkAndApplyTodayCalendarEvent(forceApply: Boolean = false) = viewModelScope.launch {
+        val detected = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.example.util.CalendarEventDetector.detectTodayEvent(getApplication())
+        }
+        _todayCalendarEvent.value = detected
+        if (detected != null) {
+            val currentSettings = prefs.settingsFlow.first()
+            val shouldAutoApply = forceApply || (
+                currentSettings.autoCalendarThemeEnabled &&
+                    currentSettings.lastAutoAppliedEventKey != detected.eventKey
+                )
+            if (shouldAutoApply) {
+                prefs.applyAutoEventTemplate(detected.eventKey, detected.templateId)
+                _messages.tryEmit("${detected.greeting} Tema '${detected.template.name}' direkomendasikan & dipasang (bisa diganti kapan saja).")
+            }
+        }
     }
 
     // Wallets

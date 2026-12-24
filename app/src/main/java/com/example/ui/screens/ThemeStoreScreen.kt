@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Shield
@@ -157,7 +158,7 @@ fun ThemeStoreScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Dinilai dari detail gambar mewah, aura lembut & animasi elegan — mulai Standar Emerald hingga Naga, Singa, Mahkota, Imlek, Tahun Baru & Natal. Data pribadi & usaha aman saat update APK.",
+                                text = "Dinilai dari detail gambar mewah, aura tebal lembut & animasi elegan — hingga Valentine, Nyepi, Idul Fitri, Idul Adha, Dewi Keadilan Agung & Rasi Bintang Celestial. Semua otomatis berubah dari kotak hingga font aplikasi. Data pribadi & usaha aman saat update APK.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -166,7 +167,7 @@ fun ThemeStoreScreen(
                 }
             }
 
-            // Show all 22 progressive luxury templates
+            // Show all 28 progressive luxury templates
             items(AppTemplates.all, key = { it.id }) { tpl ->
                 val isActive = tpl.id == activeTemplateId
                 TemplateLevelCard(
@@ -187,7 +188,7 @@ fun ThemeStoreScreen(
                     ByWahyuBadge()
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "DompetKu v4.0 • 22-Level Luxury Edition • by.wahyu",
+                        text = "DompetKu v7.0 • 28-Level Luxury Edition • by.wahyu",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -219,8 +220,15 @@ private fun TemplateLevelCard(
         template.hasOrbitingDiamonds || template.hasLibraScales || template.hasLionSupremeFx ||
         template.hasGalaxyOrbitFx || template.hasEagleSupremeFx ||
         template.hasThrone3DFx || template.hasKingCrown3DFx || template.hasQueenCrown3DFx ||
-        template.hasImlekFx || template.hasNewYearFx || template.hasNatalFx
+        template.hasImlekFx || template.hasNewYearFx || template.hasNatalFx ||
+        template.hasValentineFx || template.hasNyepiFx || template.hasIdulFitriFx ||
+        template.hasIdulAdhaFx || template.hasLadyJusticeFx || template.hasConstellationFx
     val previewInsetDp = when {
+        template.level >= 28 -> 16.dp
+        template.level >= 27 -> 14.dp
+        template.level >= 25 -> 12.dp
+        template.level >= 23 -> 11.dp
+        template.level >= 20 -> 10.dp
         template.level >= 15 -> 9.dp
         template.hasLibraScales || template.hasLionSupremeFx -> 8.dp
         hasOuterFx -> 6.dp
@@ -249,9 +257,15 @@ private fun TemplateLevelCard(
         HeroMotif.ROYAL_GOLDEN_THRONE -> "Kursi Tahta + Aura Ruby"
         HeroMotif.IMPERIAL_KING_CROWN -> "Mahkota Raja + Aura Safir"
         HeroMotif.SUPREME_QUEEN_CROWN -> "Mahkota Ratu + Aura Mutiara"
-        HeroMotif.IMLEK_ROYAL_LANTERN -> "Lampion Emas + Mei Hua Istana"
-        HeroMotif.NEW_YEAR_GALA -> "Kembang Api Sampanye + Emas"
-        HeroMotif.NATAL_ROYAL_EVE -> "Bintang Betlehem + Salju Lembut"
+        HeroMotif.IMLEK_ROYAL_LANTERN -> "Lampion Emas + Aura 5 Lapis"
+        HeroMotif.NEW_YEAR_GALA -> "Kembang Api Sampanye + Aura 5 Lapis"
+        HeroMotif.NATAL_ROYAL_EVE -> "Bintang Betlehem + Aura 5 Lapis"
+        HeroMotif.VALENTINE_ROYAL_HEART -> "Hati Rose-Quartz + Aura 5 Lapis"
+        HeroMotif.NYEPI_SACRED_SILENCE -> "Candi Bentar Bali + Aura 6 Lapis"
+        HeroMotif.IDUL_FITRI_ROYAL -> "Lentera Fanous + Aura 7 Lapis"
+        HeroMotif.IDUL_ADHA_SUPREME -> "Gerbang Agung + Aura 8 Lapis"
+        HeroMotif.LADY_JUSTICE_SOVEREIGN -> "Dewi Keadilan + Timbangan Bergerak • Aura 9 Lapis"
+        HeroMotif.CELESTIAL_CONSTELLATION -> "Rasi Bintang + Astrolabe • Aura 10 Lapis"
     }
 
     Column(
@@ -273,6 +287,10 @@ private fun TemplateLevelCard(
                 .fillMaxWidth()
                 .height(
                     when {
+                        template.level >= 28 -> 160.dp
+                        template.level >= 27 -> 152.dp
+                        template.level >= 25 -> 144.dp
+                        template.level >= 23 -> 138.dp
                         template.level >= 17 -> 132.dp
                         template.hasEagleSupremeFx || template.hasGalaxyOrbitFx || template.hasLionSupremeFx -> 126.dp
                         template.hasLibraScales -> 120.dp
@@ -318,11 +336,10 @@ private fun TemplateLevelCard(
                             .matchParentSize()
                             .background(
                                 Brush.horizontalGradient(
-                                    listOf(
-                                        template.heroStart.copy(alpha = 0.88f),
-                                        template.heroStart.copy(alpha = 0.48f),
-                                        Color.Transparent
-                                    )
+                                    0.0f to template.heroStart.copy(alpha = 0.95f),
+                                    0.45f to template.heroStart.copy(alpha = 0.86f),
+                                    0.62f to template.heroStart.copy(alpha = 0.28f),
+                                    1.0f to Color.Transparent
                                 )
                             )
                     )
@@ -461,6 +478,35 @@ private fun TemplateLevelCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
+        template.calendarEventLabel?.let { eventLabel ->
+            Spacer(Modifier.height(6.dp))
+            Surface(
+                shape = RoundedCornerShape(99.dp),
+                color = template.accentGlow.copy(alpha = 0.14f)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.CalendarMonth,
+                        contentDescription = null,
+                        tint = template.accentGlow,
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                        text = "Kalender: $eventLabel",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+
         Spacer(Modifier.height(8.dp))
 
         Row(
@@ -504,6 +550,12 @@ private fun TemplateLevelCard(
                 }
             } else {
                 val btnColor = when {
+                    template.hasConstellationFx -> Color(0xFF0284C7)
+                    template.hasLadyJusticeFx -> Color(0xFF9F1239)
+                    template.hasIdulAdhaFx -> Color(0xFFB45309)
+                    template.hasIdulFitriFx -> Color(0xFF047857)
+                    template.hasNyepiFx -> Color(0xFF4338CA)
+                    template.hasValentineFx -> Color(0xFFBE185D)
                     template.hasNatalFx -> Color(0xFF047857)
                     template.hasNewYearFx -> Color(0xFFB45309)
                     template.hasImlekFx -> Color(0xFF9F1239)

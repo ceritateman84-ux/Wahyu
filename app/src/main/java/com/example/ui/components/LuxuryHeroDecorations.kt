@@ -376,6 +376,237 @@ fun CardEngravingOverlay(
                 drawRoyalCornerFiligreeInner(w, h, Color(0xFF6EE7B7).copy(alpha = 0.42f))
             }
 
+            HeroMotif.VALENTINE_ROYAL_HEART -> {
+                // Romantic delicate rose-gold filigree curves + soft floating rose-pearl sparkles
+                val roseGold = Color(0xFFFDA4AF)
+                val gold = Color(0xFFFFE599)
+                val ribbon = Path().apply {
+                    moveTo(w * 0.56f, h * 0.86f)
+                    cubicTo(w * 0.68f, h * 0.68f, w * 0.80f, h * 0.92f, w * 0.96f, h * 0.72f)
+                }
+                drawPath(ribbon, color = roseGold.copy(alpha = 0.24f), style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round))
+                listOf(
+                    Offset(w * 0.62f, h * 0.22f),
+                    Offset(w * 0.86f, h * 0.26f),
+                    Offset(w * 0.72f, h * 0.78f),
+                    Offset(w * 0.91f, h * 0.68f)
+                ).forEachIndexed { idx, pt ->
+                    val tw = 0.45f + 0.55f * ((sin(angle * 2f + idx * 1.55f) + 1f) / 2f)
+                    drawDiamondStar(pt, (4.2f + (idx % 2) * 1.2f).dp.toPx() * tw, (if (idx % 2 == 0) Color(0xFFFBCFE8) else gold).copy(alpha = 0.68f * tw))
+                }
+                drawRoyalCornerFiligree(w, h, roseGold.copy(alpha = 0.90f))
+                drawRoyalCornerFiligreeInner(w, h, gold.copy(alpha = 0.48f))
+            }
+
+            HeroMotif.NYEPI_SACRED_SILENCE -> {
+                // Serene thin concentric moonlit halos + calm golden frangipani star motes
+                val cx = w * 0.77f
+                val cy = h * 0.48f
+                val platinum = Color(0xFFE2E8F0)
+                val gold = Color(0xFFFDE68A)
+                val indigo = Color(0xFFA5B4FC)
+                for (rFactor in listOf(0.30f, 0.42f, 0.54f)) {
+                    drawCircle(
+                        color = (if (rFactor == 0.42f) gold else platinum).copy(alpha = 0.16f),
+                        radius = minOf(w, h) * rFactor,
+                        center = Offset(cx, cy),
+                        style = Stroke(width = 1.0.dp.toPx())
+                    )
+                }
+                listOf(
+                    Offset(w * 0.61f, h * 0.24f),
+                    Offset(w * 0.89f, h * 0.20f),
+                    Offset(w * 0.68f, h * 0.78f),
+                    Offset(w * 0.90f, h * 0.74f)
+                ).forEachIndexed { idx, pt ->
+                    val tw = 0.40f + 0.60f * ((sin(angle * 1.5f + idx * 1.8f) + 1f) / 2f)
+                    drawDiamondStar(pt, 4.4.dp.toPx() * tw, (if (idx % 2 == 0) gold else indigo).copy(alpha = 0.62f * tw))
+                }
+                drawRoyalCornerFiligree(w, h, gold.copy(alpha = 0.92f))
+                drawRoyalCornerFiligreeInner(w, h, indigo.copy(alpha = 0.46f))
+            }
+
+            HeroMotif.IDUL_FITRI_ROYAL -> {
+                // Subtle geometric Islamic 8-point ketupat/star diamond accents + emerald-gold double corners
+                val gold = Color(0xFFFFD66B)
+                val emerald = Color(0xFF6EE7B7)
+                val cx = w * 0.77f
+                val cy = h * 0.50f
+                val r = minOf(w, h) * 0.40f
+                rotate(degrees = 45f, pivot = Offset(cx, cy)) {
+                    drawRect(
+                        color = gold.copy(alpha = 0.18f),
+                        topLeft = Offset(cx - r * 0.62f, cy - r * 0.62f),
+                        size = Size(r * 1.24f, r * 1.24f),
+                        style = Stroke(width = 1.0.dp.toPx())
+                    )
+                }
+                drawRect(
+                    color = emerald.copy(alpha = 0.16f),
+                    topLeft = Offset(cx - r * 0.62f, cy - r * 0.62f),
+                    size = Size(r * 1.24f, r * 1.24f),
+                    style = Stroke(width = 1.0.dp.toPx())
+                )
+                listOf(
+                    Offset(w * 0.58f, h * 0.22f),
+                    Offset(w * 0.90f, h * 0.24f),
+                    Offset(w * 0.62f, h * 0.78f),
+                    Offset(w * 0.88f, h * 0.78f)
+                ).forEachIndexed { idx, pt ->
+                    val tw = 0.45f + 0.55f * ((sin(angle * 2.0f + idx * 1.6f) + 1f) / 2f)
+                    drawEightPointBling(pt, 4.6.dp.toPx() * tw, if (idx % 2 == 0) gold else emerald, Color.White)
+                }
+                drawRoyalCornerFiligree(w, h, gold.copy(alpha = 0.94f))
+                drawRoyalCornerFiligreeInner(w, h, emerald.copy(alpha = 0.52f))
+            }
+
+            HeroMotif.IDUL_ADHA_SUPREME -> {
+                // Imperial sanctuary double hairline arch halo + opulent inner & outer gilded corners
+                val gold = Color(0xFFFFE599)
+                val sapphire = Color(0xFF93C5FD)
+                val cx = w * 0.77f
+                val cy = h * 0.50f
+                for ((scale, col) in listOf(0.36f to gold, 0.48f to sapphire, 0.60f to gold)) {
+                    drawCircle(
+                        color = col.copy(alpha = 0.18f),
+                        radius = minOf(w, h) * scale,
+                        center = Offset(cx, cy),
+                        style = Stroke(width = 1.1.dp.toPx())
+                    )
+                }
+                listOf(
+                    Offset(w * 0.58f, h * 0.20f),
+                    Offset(w * 0.91f, h * 0.20f),
+                    Offset(w * 0.60f, h * 0.80f),
+                    Offset(w * 0.90f, h * 0.80f)
+                ).forEachIndexed { idx, pt ->
+                    val tw = 0.48f + 0.52f * ((sin(angle * 2.1f + idx * 1.57f) + 1f) / 2f)
+                    drawEightPointBling(pt, 5.2.dp.toPx() * tw, if (idx % 2 == 0) gold else sapphire, Color.White)
+                }
+                drawRoyalCornerFiligree(w, h, gold.copy(alpha = 0.96f))
+                drawRoyalCornerFiligreeInner(w, h, sapphire.copy(alpha = 0.56f))
+            }
+
+            HeroMotif.LADY_JUSTICE_SOVEREIGN -> {
+                // Dignified golden laurel halo breathing behind Lady Justice + classical hairline frame & soft glints
+                val gold = Color(0xFFFFD66B)
+                val ivory = Color(0xFFFFF3C4)
+                val crimson = Color(0xFFFB7185)
+                val cx = w * 0.78f
+                val cy = h * 0.44f
+                val breathe = 0.85f + 0.15f * sin(angle * 1.4f)
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(
+                            gold.copy(alpha = 0.18f * breathe),
+                            crimson.copy(alpha = 0.08f * breathe),
+                            Color.Transparent
+                        ),
+                        center = Offset(cx, cy),
+                        radius = minOf(w, h) * 0.72f
+                    ),
+                    center = Offset(cx, cy),
+                    radius = minOf(w, h) * 0.72f
+                )
+                for ((scale, col) in listOf(0.36f to gold, 0.50f to ivory)) {
+                    drawCircle(
+                        color = col.copy(alpha = 0.18f * breathe),
+                        radius = minOf(w, h) * scale,
+                        center = Offset(cx, cy),
+                        style = Stroke(width = 1.0.dp.toPx())
+                    )
+                }
+                // Subtle shimmering golden dust glints evoking judicial poise & authority
+                listOf(
+                    Offset(w * 0.57f, h * 0.24f),
+                    Offset(w * 0.89f, h * 0.18f),
+                    Offset(w * 0.63f, h * 0.76f),
+                    Offset(w * 0.92f, h * 0.72f)
+                ).forEachIndexed { idx, pt ->
+                    val tw = 0.45f + 0.55f * ((sin(angle * 1.9f + idx * 1.55f) + 1f) / 2f)
+                    drawEightPointBling(
+                        center = pt,
+                        radius = (4.6f + (idx % 2) * 1.2f).dp.toPx() * tw,
+                        primary = if (idx % 3 == 0) ivory else gold,
+                        core = Color.White
+                    )
+                }
+                drawRoyalCornerFiligree(w, h, gold.copy(alpha = 0.98f))
+                drawRoyalCornerFiligreeInner(w, h, crimson.copy(alpha = 0.54f))
+            }
+
+            HeroMotif.CELESTIAL_CONSTELLATION -> {
+                // Animated connected starlight constellation nodes + rotating thin celestial ring arcs
+                val cyan = Color(0xFF7DD3FC)
+                val gold = Color(0xFFFFE599)
+                val violet = Color(0xFFC084FC)
+                val cx = w * 0.77f
+                val cy = h * 0.49f
+                val rRing = minOf(w, h) * 0.46f
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(cyan.copy(alpha = 0.14f), violet.copy(alpha = 0.08f), Color.Transparent),
+                        center = Offset(cx, cy),
+                        radius = minOf(w, h) * 0.74f
+                    ),
+                    center = Offset(cx, cy),
+                    radius = minOf(w, h) * 0.74f
+                )
+                drawCircle(
+                    color = gold.copy(alpha = 0.22f),
+                    radius = rRing,
+                    center = Offset(cx, cy),
+                    style = Stroke(width = 1.0.dp.toPx())
+                )
+                // Slowly drifting degree ticks along the outer celestial ring
+                for (i in 0 until 16) {
+                    val a = angle * 0.18f + (i.toFloat() / 16f) * 2f * PI.toFloat()
+                    val tickInner = rRing * 0.94f
+                    val tickOuter = if (i % 4 == 0) rRing * 1.08f else rRing * 1.03f
+                    drawLine(
+                        color = (if (i % 2 == 0) gold else cyan).copy(alpha = 0.34f),
+                        start = Offset(cx + cos(a) * tickInner, cy + sin(a) * tickInner),
+                        end = Offset(cx + cos(a) * tickOuter, cy + sin(a) * tickOuter),
+                        strokeWidth = (if (i % 4 == 0) 1.2 else 0.8).dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                }
+                // Crisp connected constellation polygon across the dark-faded upper/lower margin
+                val nodes = listOf(
+                    Offset(w * 0.56f, h * 0.26f),
+                    Offset(w * 0.65f, h * 0.15f),
+                    Offset(w * 0.76f, h * 0.11f),
+                    Offset(w * 0.90f, h * 0.22f),
+                    Offset(w * 0.94f, h * 0.58f),
+                    Offset(w * 0.86f, h * 0.82f),
+                    Offset(w * 0.67f, h * 0.84f),
+                    Offset(w * 0.54f, h * 0.68f)
+                )
+                val edges = listOf(0 to 1, 1 to 2, 2 to 3, 3 to 4, 4 to 5, 5 to 6, 6 to 7, 7 to 0, 1 to 6)
+                edges.forEachIndexed { idx, (aIdx, bIdx) ->
+                    val pulseLine = 0.24f + 0.28f * ((sin(angle * 1.8f + idx * 0.9f) + 1f) / 2f)
+                    drawLine(
+                        color = (if (idx % 2 == 0) gold else cyan).copy(alpha = pulseLine),
+                        start = nodes[aIdx],
+                        end = nodes[bIdx],
+                        strokeWidth = 0.9.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                }
+                nodes.forEachIndexed { idx, pt ->
+                    val tw = 0.45f + 0.55f * ((sin(angle * 2.2f + idx * 1.35f) + 1f) / 2f)
+                    val starColor = when (idx % 3) {
+                        0 -> cyan
+                        1 -> gold
+                        else -> violet
+                    }
+                    drawDiamondStar(pt, (3.6f + (idx % 2) * 1.5f).dp.toPx() * tw, starColor.copy(alpha = 0.82f * tw))
+                    drawCircle(color = Color.White.copy(alpha = 0.90f * tw), radius = 1.2.dp.toPx(), center = pt)
+                }
+                drawRoyalCornerFiligree(w, h, gold.copy(alpha = 0.94f))
+                drawRoyalCornerFiligreeInner(w, h, cyan.copy(alpha = 0.58f))
+            }
+
             else -> {
                 drawRoyalCornerFiligree(w, h, template.accentGlow.copy(alpha = if (template.level >= 11) 0.72f else 0.48f))
             }
@@ -433,9 +664,15 @@ fun LuxuryOuterAuraAndCreatures(
         val pulseAngle = pulseProgress * 2f * PI.toFloat()
         val auraPulse = 0.78f + 0.22f * sin(pulseAngle)
 
-        // 1. SOFT SILKY OUTER AURA (refined layered halo falloff, never harsh or noisy)
+        // 1. PROGRESSIVE PLUSH OUTER AURA (thicker, richer velvety layers up to 10 astral layers at Lv 28)
         if (template.hasOuterAura) {
             val auraPalette = when {
+                template.hasConstellationFx -> listOf(Color(0xFF7DD3FC), Color(0xFFFFE599), Color(0xFFC084FC), Color(0xFF38BDF8), Color(0xFFFFFFFF))
+                template.hasLadyJusticeFx -> listOf(Color(0xFFFFE599), Color(0xFFFB7185), Color(0xFFFFD66B), Color(0xFFFFF3C4), Color(0xFFD4AF37))
+                template.hasIdulAdhaFx -> listOf(Color(0xFFFFE599), Color(0xFF93C5FD), Color(0xFFFFD66B), Color(0xFFFFFFFF))
+                template.hasIdulFitriFx -> listOf(Color(0xFFFFD66B), Color(0xFF6EE7B7), Color(0xFFFFE599), Color(0xFF34D399))
+                template.hasNyepiFx -> listOf(Color(0xFFFDE68A), Color(0xFFE2E8F0), Color(0xFFA5B4FC), Color(0xFFFFFFFF))
+                template.hasValentineFx -> listOf(Color(0xFFFDA4AF), Color(0xFFFFE599), Color(0xFFFBCFE8), Color(0xFFFB7185))
                 template.hasNatalFx -> listOf(Color(0xFFFFE599), Color(0xFF6EE7B7), Color(0xFFFFFFFF), Color(0xFFFDE68A))
                 template.hasNewYearFx -> listOf(Color(0xFFFDE68A), Color(0xFFFFFFFF), Color(0xFFD97706), Color(0xFFE2E8F0))
                 template.hasImlekFx -> listOf(Color(0xFFFFD166), Color(0xFFFB7185), Color(0xFFF59E0B), Color(0xFFFFE599))
@@ -449,22 +686,57 @@ fun LuxuryOuterAuraAndCreatures(
                 else -> listOf(template.accentGlow, template.particleSecondary)
             }
             val outerLayers = when {
-                isMiniPreview -> 3
+                isMiniPreview -> when {
+                    template.level >= 28 -> 7
+                    template.level >= 27 -> 6
+                    template.level >= 26 -> 5
+                    template.level >= 24 -> 4
+                    else -> 3
+                }
+                template.level >= 28 -> 10
+                template.level >= 27 -> 9
+                template.level >= 26 -> 8
+                template.level >= 25 -> 7
+                template.level >= 24 -> 6
+                template.level >= 20 -> 5
                 template.level >= 15 -> 4
                 template.level >= 11 -> 3
                 else -> 2
             }
+            val stepDp = when {
+                isMiniPreview -> 1.6f
+                template.level >= 28 -> 1.9f
+                template.level >= 27 -> 2.0f
+                template.level >= 25 -> 2.15f
+                template.level >= 23 -> 2.3f
+                else -> 2.6f
+            }
+            val strokeScale = when {
+                template.level >= 28 -> 1.92f
+                template.level >= 27 -> 1.85f
+                template.level >= 25 -> 1.75f
+                template.level >= 23 -> 1.65f
+                else -> 1.55f
+            }
             for (i in outerLayers downTo 1) {
-                val expand = (i * if (isMiniPreview) 2.1f else 2.6f).dp.toPx()
+                val expand = (i * stepDp).dp.toPx()
                 val col = auraPalette[(i - 1) % auraPalette.size]
-                val baseAlpha = if (template.level >= 17) 0.22f else if (template.level >= 13) 0.19f else 0.15f
-                val alpha = (baseAlpha * auraPulse / (i * 0.72f)).coerceIn(0.03f, 0.24f)
+                val baseAlpha = when {
+                    template.level >= 28 -> 0.32f
+                    template.level >= 27 -> 0.30f
+                    template.level >= 25 -> 0.28f
+                    template.level >= 23 -> 0.25f
+                    template.level >= 17 -> 0.22f
+                    template.level >= 13 -> 0.19f
+                    else -> 0.15f
+                }
+                val alpha = (baseAlpha * auraPulse / (i * 0.58f)).coerceIn(0.04f, 0.32f)
                 drawRoundRect(
                     color = col.copy(alpha = alpha),
                     topLeft = Offset(inset - expand, inset - expand),
                     size = Size(rectW + expand * 2f, rectH + expand * 2f),
                     cornerRadius = CornerRadius(corner + expand, corner + expand),
-                    style = Stroke(width = (expand * 1.5f).coerceAtLeast(2.4f))
+                    style = Stroke(width = (expand * strokeScale).coerceAtLeast(2.8f))
                 )
             }
         }
@@ -475,6 +747,12 @@ fun LuxuryOuterAuraAndCreatures(
             val trailSteps = if (isMiniPreview) 10 else 16
             val trailLen = 0.13f
             val cometColors = when {
+                template.hasConstellationFx -> listOf(Color(0xFF7DD3FC), Color(0xFFFFE599))
+                template.hasLadyJusticeFx -> listOf(Color(0xFFFFE599), Color(0xFFFB7185))
+                template.hasIdulAdhaFx -> listOf(Color(0xFFFFE599), Color(0xFF93C5FD))
+                template.hasIdulFitriFx -> listOf(Color(0xFFFFD66B), Color(0xFF6EE7B7))
+                template.hasNyepiFx -> listOf(Color(0xFFFDE68A), Color(0xFFE2E8F0))
+                template.hasValentineFx -> listOf(Color(0xFFFDA4AF), Color(0xFFFFE599))
                 template.hasNatalFx -> listOf(Color(0xFFFFE599), Color(0xFF6EE7B7))
                 template.hasNewYearFx -> listOf(Color(0xFFFDE68A), Color(0xFFFFFFFF))
                 template.hasImlekFx -> listOf(Color(0xFFFFD166), Color(0xFFFB7185))
@@ -517,6 +795,8 @@ fun LuxuryOuterAuraAndCreatures(
         // 3. DELICATE ORBITING DIAMOND GLINTS (clean & sharp, max 4–6 glints)
         if (template.hasOrbitingDiamonds) {
             val diamondCount = when {
+                template.level >= 25 -> 6
+                template.level >= 23 -> 5
                 template.level >= 20 -> 4
                 template.level >= 15 -> 4
                 template.hasLibraScales || template.hasLionSupremeFx -> 4
@@ -529,6 +809,16 @@ fun LuxuryOuterAuraAndCreatures(
                 val tw = 0.45f + 0.55f * ((sin(pulseAngle * 1.8f + i * 1.6f) + 1f) / 2f)
                 val sz = (if (isMiniPreview) 3.8f else 6.4f).dp.toPx() * (0.72f + 0.30f * tw)
                 val tint = when {
+                    template.hasConstellationFx -> when (i % 3) {
+                        0 -> Color(0xFF7DD3FC)
+                        1 -> Color(0xFFFFE599)
+                        else -> Color(0xFFC084FC)
+                    }
+                    template.hasLadyJusticeFx -> if (i % 2 == 0) Color(0xFFFFE599) else Color(0xFFFB7185)
+                    template.hasIdulAdhaFx -> if (i % 2 == 0) Color(0xFFFFE599) else Color(0xFF93C5FD)
+                    template.hasIdulFitriFx -> if (i % 2 == 0) Color(0xFFFFD66B) else Color(0xFF6EE7B7)
+                    template.hasNyepiFx -> if (i % 2 == 0) Color(0xFFFDE68A) else Color(0xFFE2E8F0)
+                    template.hasValentineFx -> if (i % 2 == 0) Color(0xFFFDA4AF) else Color(0xFFFFE599)
                     template.hasNatalFx -> if (i % 2 == 0) Color(0xFFFFE599) else Color.White
                     template.hasNewYearFx -> if (i % 2 == 0) Color(0xFFFDE68A) else Color.White
                     template.hasImlekFx -> if (i % 2 == 0) Color(0xFFFFD166) else Color(0xFFFB7185)
@@ -745,15 +1035,37 @@ fun LuxuryOuterAuraAndCreatures(
             )
         }
 
-        // 10. REFINED FLOATING CRESTS FOR LVL 17–22 (Throne, King, Queen, Imlek, New Year, Natal)
+        // 10. REFINED FLOATING CRESTS FOR LVL 17–28 (Throne .. Dewi Keadilan .. Rasi Bintang Celestial)
         if (template.hasThrone3DFx || template.hasKingCrown3DFx || template.hasQueenCrown3DFx ||
-            template.hasImlekFx || template.hasNewYearFx || template.hasNatalFx
+            template.hasImlekFx || template.hasNewYearFx || template.hasNatalFx ||
+            template.hasValentineFx || template.hasNyepiFx || template.hasIdulFitriFx ||
+            template.hasIdulAdhaFx || template.hasLadyJusticeFx || template.hasConstellationFx
         ) {
             val anchor = Offset(inset + rectW * 0.50f, inset + 0.5.dp.toPx())
             val floatY = sin(pulseAngle) * (if (isMiniPreview) 1.2f else 2.2f).dp.toPx()
-            val crestSize = (if (isMiniPreview) 9.5f else 15f).dp.toPx()
+            val crestSize = when {
+                template.hasConstellationFx -> (if (isMiniPreview) 11.4f else 18.5f).dp.toPx()
+                template.hasLadyJusticeFx -> (if (isMiniPreview) 11.4f else 18.5f).dp.toPx()
+                else -> (if (isMiniPreview) 9.8f else 15.8f).dp.toPx()
+            }
 
             when {
+                template.hasConstellationFx -> drawConstellationAstrolabeCrest(
+                    center = Offset(anchor.x, anchor.y + floatY * 0.5f),
+                    sizePx = crestSize,
+                    spinDeg = orbitProgress * 360f,
+                    pulse = auraPulse
+                )
+                template.hasLadyJusticeFx -> drawLadyJusticeMovingScalesCrest(
+                    center = Offset(anchor.x, anchor.y + floatY * 0.45f),
+                    sizePx = crestSize,
+                    tiltDeg = sin(pulseAngle) * 11.5f,
+                    pulse = auraPulse
+                )
+                template.hasIdulAdhaFx -> drawIdulAdhaSanctuaryCrest(Offset(anchor.x, anchor.y + floatY), crestSize, auraPulse)
+                template.hasIdulFitriFx -> drawIdulFitriLanternCrest(Offset(anchor.x, anchor.y + floatY), crestSize, auraPulse)
+                template.hasNyepiFx -> drawNyepiCrescentCrest(Offset(anchor.x, anchor.y + floatY), crestSize, auraPulse)
+                template.hasValentineFx -> drawValentineHeartCrest(Offset(anchor.x, anchor.y + floatY), crestSize, auraPulse)
                 template.hasNatalFx -> drawNatalBethlehemStarCrest(Offset(anchor.x, anchor.y + floatY), crestSize, auraPulse)
                 template.hasNewYearFx -> drawNewYearStarburstCrest(Offset(anchor.x, anchor.y + floatY), crestSize, auraPulse)
                 template.hasImlekFx -> drawImlekLanternCrest(Offset(anchor.x, anchor.y + floatY), crestSize, auraPulse)
@@ -762,29 +1074,389 @@ fun LuxuryOuterAuraAndCreatures(
                 else -> drawThroneRubyCrest(Offset(anchor.x, anchor.y + floatY), crestSize, auraPulse)
             }
 
-            // Subtle paired top-corner diamond accents only (uncluttered & symmetrical)
-            val topCorners = listOf(
-                Offset(inset + 2.dp.toPx(), inset + 2.dp.toPx()),
-                Offset(inset + rectW - 2.dp.toPx(), inset + 2.dp.toPx())
-            )
+            // Paired top corners for Lv 17–24; balanced 4 symmetrical corners for Lv 25–28
+            val blingCorners = if (template.hasIdulFitriFx || template.hasIdulAdhaFx || template.hasLadyJusticeFx || template.hasConstellationFx) {
+                listOf(
+                    Offset(inset + 2.dp.toPx(), inset + 2.dp.toPx()),
+                    Offset(inset + rectW - 2.dp.toPx(), inset + 2.dp.toPx()),
+                    Offset(inset + 2.dp.toPx(), inset + rectH - 2.dp.toPx()),
+                    Offset(inset + rectW - 2.dp.toPx(), inset + rectH - 2.dp.toPx())
+                )
+            } else {
+                listOf(
+                    Offset(inset + 2.dp.toPx(), inset + 2.dp.toPx()),
+                    Offset(inset + rectW - 2.dp.toPx(), inset + 2.dp.toPx())
+                )
+            }
             val cornerTint = when {
+                template.hasConstellationFx -> Color(0xFF7DD3FC)
+                template.hasLadyJusticeFx -> Color(0xFFFFE599)
+                template.hasIdulAdhaFx -> Color(0xFFFFE599)
+                template.hasIdulFitriFx -> Color(0xFF6EE7B7)
+                template.hasNyepiFx -> Color(0xFFFDE68A)
+                template.hasValentineFx -> Color(0xFFFDA4AF)
                 template.hasNatalFx -> Color(0xFFFFE599)
                 template.hasNewYearFx -> Color(0xFFFDE68A)
                 template.hasImlekFx -> Color(0xFFFFD166)
                 template.hasQueenCrown3DFx -> Color(0xFFFBCFE8)
                 else -> Color(0xFFFFD66B)
             }
-            topCorners.forEachIndexed { idx, pt ->
+            val cornerSecondary = when {
+                template.hasConstellationFx -> Color(0xFFFFE599)
+                template.hasLadyJusticeFx -> Color(0xFFFB7185)
+                template.hasIdulAdhaFx -> Color(0xFF93C5FD)
+                template.hasIdulFitriFx -> Color(0xFFFFD66B)
+                else -> cornerTint
+            }
+            blingCorners.forEachIndexed { idx, pt ->
                 val tw = 0.62f + 0.38f * ((sin(pulseAngle * 1.8f + idx * 1.57f) + 1f) / 2f)
                 drawEightPointBling(
                     center = pt,
-                    radius = (if (isMiniPreview) 4.6f else 7.8f).dp.toPx() * tw,
-                    primary = cornerTint,
+                    radius = (if (isMiniPreview) 4.8f else 8.6f).dp.toPx() * tw,
+                    primary = if (idx % 2 == 0) cornerTint else cornerSecondary,
                     core = Color.White
                 )
             }
         }
     }
+}
+
+/**
+ * Animated celestial astrolabe & mini-constellation crest for Level 28 Rasi Bintang Celestial.
+ */
+private fun DrawScope.drawConstellationAstrolabeCrest(
+    center: Offset,
+    sizePx: Float,
+    spinDeg: Float,
+    pulse: Float
+) {
+    val cyan = Color(0xFF7DD3FC)
+    val gold = Color(0xFFFFE599)
+    val violet = Color(0xFFC084FC)
+    val white = Color(0xFFFFFFFF)
+
+    drawCircle(
+        brush = Brush.radialGradient(
+            listOf(
+                white.copy(alpha = 0.90f * pulse),
+                cyan.copy(alpha = 0.52f * pulse),
+                violet.copy(alpha = 0.30f),
+                gold.copy(alpha = 0.16f),
+                Color.Transparent
+            ),
+            center = center,
+            radius = sizePx * 2.5f
+        ),
+        center = center,
+        radius = sizePx * 2.5f
+    )
+
+    // Outer engraved golden astrolabe ring
+    drawCircle(
+        color = gold,
+        radius = sizePx * 0.92f,
+        center = center,
+        style = Stroke(width = (sizePx * 0.09f).coerceAtLeast(1.3f))
+    )
+    // Slowly counter-rotating intersecting meridian ellipses
+    rotate(degrees = spinDeg * 0.5f, pivot = center) {
+        drawOval(
+            color = cyan.copy(alpha = 0.78f),
+            topLeft = Offset(center.x - sizePx * 0.88f, center.y - sizePx * 0.40f),
+            size = Size(sizePx * 1.76f, sizePx * 0.80f),
+            style = Stroke(width = 1.1.dp.toPx())
+        )
+    }
+    rotate(degrees = -spinDeg * 0.35f + 60f, pivot = center) {
+        drawOval(
+            color = violet.copy(alpha = 0.72f),
+            topLeft = Offset(center.x - sizePx * 0.82f, center.y - sizePx * 0.34f),
+            size = Size(sizePx * 1.64f, sizePx * 0.68f),
+            style = Stroke(width = 1.dp.toPx())
+        )
+    }
+
+    // 4 orbiting mini-constellation star nodes joined by fine gold threads
+    val orbitingPts = List(4) { i ->
+        val a = (spinDeg * 0.4f + i * 90f) * (PI.toFloat() / 180f)
+        Offset(center.x + cos(a) * sizePx * 0.92f, center.y + sin(a) * sizePx * 0.92f)
+    }
+    for (i in orbitingPts.indices) {
+        val next = orbitingPts[(i + 1) % orbitingPts.size]
+        drawLine(
+            color = gold.copy(alpha = 0.48f),
+            start = orbitingPts[i],
+            end = next,
+            strokeWidth = 0.8.dp.toPx()
+        )
+        drawDiamondStar(
+            center = orbitingPts[i],
+            radius = sizePx * 0.22f * pulse,
+            color = if (i % 2 == 0) cyan else gold
+        )
+    }
+
+    // Radiant central 8-point Polaris star
+    drawEightPointBling(center, sizePx * 0.56f * pulse, gold, white)
+}
+
+/**
+ * Sovereign animated Lady Justice Scales crest:
+ * Beam smoothly tilts left/right while golden chains & weighing pans remain gravitationally plumb.
+ */
+private fun DrawScope.drawLadyJusticeMovingScalesCrest(
+    center: Offset,
+    sizePx: Float,
+    tiltDeg: Float,
+    pulse: Float
+) {
+    val gold = Color(0xFFFFD66B)
+    val brightGold = Color(0xFFFFF3C4)
+    val crimson = Color(0xFFFB7185)
+    val deepGold = Color(0xFFB8860B)
+
+    // Radiant sovereign halo behind the scales
+    drawCircle(
+        brush = Brush.radialGradient(
+            listOf(
+                brightGold.copy(alpha = 0.90f * pulse),
+                gold.copy(alpha = 0.50f * pulse),
+                crimson.copy(alpha = 0.24f),
+                Color.Transparent
+            ),
+            center = center,
+            radius = sizePx * 2.35f
+        ),
+        center = center,
+        radius = sizePx * 2.35f
+    )
+
+    // Subtle open golden laurel wreath framing the scales
+    val wreathRadius = sizePx * 1.15f
+    drawArc(
+        color = gold.copy(alpha = 0.55f),
+        startAngle = 128f,
+        sweepAngle = 76f,
+        useCenter = false,
+        topLeft = Offset(center.x - wreathRadius, center.y - wreathRadius * 0.85f),
+        size = Size(wreathRadius * 2f, wreathRadius * 1.7f),
+        style = Stroke(width = (sizePx * 0.08f).coerceAtLeast(1.2f), cap = StrokeCap.Round)
+    )
+    drawArc(
+        color = gold.copy(alpha = 0.55f),
+        startAngle = -24f,
+        sweepAngle = 76f,
+        useCenter = false,
+        topLeft = Offset(center.x - wreathRadius, center.y - wreathRadius * 0.85f),
+        size = Size(wreathRadius * 2f, wreathRadius * 1.7f),
+        style = Stroke(width = (sizePx * 0.08f).coerceAtLeast(1.2f), cap = StrokeCap.Round)
+    )
+
+    // Central sovereign sword-pillar & pedestal base
+    val pivot = Offset(center.x, center.y - sizePx * 0.40f)
+    drawLine(
+        color = gold,
+        start = Offset(center.x, center.y - sizePx * 0.82f),
+        end = Offset(center.x, center.y + sizePx * 0.68f),
+        strokeWidth = (sizePx * 0.13f).coerceAtLeast(1.8f),
+        cap = StrokeCap.Round
+    )
+    // Ornate base bar
+    drawLine(
+        color = brightGold,
+        start = Offset(center.x - sizePx * 0.42f, center.y + sizePx * 0.68f),
+        end = Offset(center.x + sizePx * 0.42f, center.y + sizePx * 0.68f),
+        strokeWidth = (sizePx * 0.12f).coerceAtLeast(1.6f),
+        cap = StrokeCap.Round
+    )
+
+    // Compute tilted beam endpoints in world space so hanging chains stay straight vertically (plumb)
+    val rad = tiltDeg * (PI.toFloat() / 180f)
+    val span = sizePx * 1.18f
+    val leftTip = Offset(pivot.x - cos(rad) * span, pivot.y - sin(rad) * span)
+    val rightTip = Offset(pivot.x + cos(rad) * span, pivot.y + sin(rad) * span)
+
+    // Ornate arched beam
+    val beamPath = Path().apply {
+        moveTo(leftTip.x, leftTip.y)
+        quadraticTo(pivot.x, pivot.y - sizePx * 0.22f, rightTip.x, rightTip.y)
+    }
+    drawPath(beamPath, color = deepGold, style = Stroke(width = (sizePx * 0.17f).coerceAtLeast(2.2f), cap = StrokeCap.Round))
+    drawPath(beamPath, color = gold, style = Stroke(width = (sizePx * 0.11f).coerceAtLeast(1.5f), cap = StrokeCap.Round))
+
+    // Plumb vertical chains & gleaming weighing pans (gravity-accurate motion!)
+    val chainLen = sizePx * 0.72f
+    val panHalfW = sizePx * 0.38f
+    listOf(leftTip to true, rightTip to false).forEach { (tip, isLeft) ->
+        val panY = tip.y + chainLen
+        val panLeft = Offset(tip.x - panHalfW, panY)
+        val panRight = Offset(tip.x + panHalfW, panY)
+        drawLine(color = brightGold.copy(alpha = 0.90f), start = tip, end = panLeft, strokeWidth = 1.05.dp.toPx())
+        drawLine(color = brightGold.copy(alpha = 0.90f), start = tip, end = panRight, strokeWidth = 1.05.dp.toPx())
+        drawLine(color = gold.copy(alpha = 0.70f), start = tip, end = Offset(tip.x, panY + sizePx * 0.04f), strokeWidth = 0.9.dp.toPx())
+
+        val panBowl = Path().apply {
+            moveTo(panLeft.x, panY)
+            quadraticTo(tip.x, panY + sizePx * 0.32f, panRight.x, panY)
+            close()
+        }
+        drawPath(panBowl, color = if (isLeft) gold else brightGold)
+        drawPath(panBowl, color = deepGold, style = Stroke(width = 1.dp.toPx()))
+        // Subtle gleaming highlight inside each swaying pan
+        drawCircle(
+            color = if (isLeft) crimson.copy(alpha = 0.65f * pulse) else Color.White.copy(alpha = 0.80f * pulse),
+            radius = sizePx * 0.09f,
+            center = Offset(tip.x, panY + sizePx * 0.04f)
+        )
+        // Beam tip gold finials
+        drawCircle(color = brightGold, radius = sizePx * 0.09f, center = tip)
+    }
+
+    // Center radiant ruby-gold fulcrum & summit diamond star
+    drawDiamondStar(pivot, sizePx * 0.36f * pulse, Color.White)
+    drawCircle(color = crimson, radius = sizePx * 0.14f, center = pivot)
+    drawEightPointBling(Offset(center.x, center.y - sizePx * 0.88f), sizePx * 0.32f * pulse, gold, Color.White)
+}
+
+private fun DrawScope.drawValentineHeartCrest(center: Offset, sizePx: Float, pulse: Float) {
+    val rose = Color(0xFFFB7185)
+    val pink = Color(0xFFFBCFE8)
+    val gold = Color(0xFFFFE599)
+    drawCircle(
+        brush = Brush.radialGradient(
+            listOf(pink.copy(alpha = 0.78f * pulse), rose.copy(alpha = 0.44f * pulse), gold.copy(alpha = 0.22f), Color.Transparent),
+            center = center,
+            radius = sizePx * 2.15f
+        ),
+        center = center,
+        radius = sizePx * 2.15f
+    )
+    val heart = Path().apply {
+        moveTo(center.x, center.y + sizePx * 0.72f)
+        cubicTo(
+            center.x - sizePx * 1.05f, center.y + sizePx * 0.10f,
+            center.x - sizePx * 0.96f, center.y - sizePx * 0.85f,
+            center.x, center.y - sizePx * 0.28f
+        )
+        cubicTo(
+            center.x + sizePx * 0.96f, center.y - sizePx * 0.85f,
+            center.x + sizePx * 1.05f, center.y + sizePx * 0.10f,
+            center.x, center.y + sizePx * 0.72f
+        )
+        close()
+    }
+    drawPath(heart, color = Color(0xFF9F1239))
+    drawPath(heart, color = gold, style = Stroke(width = (sizePx * 0.12f).coerceAtLeast(1.6f)))
+    drawDiamondStar(Offset(center.x, center.y - sizePx * 0.08f), sizePx * 0.30f * pulse, pink)
+    drawEightPointBling(Offset(center.x - sizePx * 0.32f, center.y - sizePx * 0.30f), sizePx * 0.24f * pulse, gold, Color.White)
+}
+
+private fun DrawScope.drawNyepiCrescentCrest(center: Offset, sizePx: Float, pulse: Float) {
+    val gold = Color(0xFFFDE68A)
+    val platinum = Color(0xFFF1F5F9)
+    val indigo = Color(0xFFA5B4FC)
+    drawCircle(
+        brush = Brush.radialGradient(
+            listOf(platinum.copy(alpha = 0.78f * pulse), gold.copy(alpha = 0.42f * pulse), indigo.copy(alpha = 0.26f), Color.Transparent),
+            center = center,
+            radius = sizePx * 2.25f
+        ),
+        center = center,
+        radius = sizePx * 2.25f
+    )
+    // Graceful crescent cradling a serene golden frangipani/star emblem
+    val crescent = Path().apply {
+        moveTo(center.x + sizePx * 0.15f, center.y - sizePx * 0.80f)
+        cubicTo(
+            center.x - sizePx * 0.95f, center.y - sizePx * 0.58f,
+            center.x - sizePx * 0.95f, center.y + sizePx * 0.58f,
+            center.x + sizePx * 0.15f, center.y + sizePx * 0.80f
+        )
+        cubicTo(
+            center.x - sizePx * 0.42f, center.y + sizePx * 0.42f,
+            center.x - sizePx * 0.42f, center.y - sizePx * 0.42f,
+            center.x + sizePx * 0.15f, center.y - sizePx * 0.80f
+        )
+        close()
+    }
+    drawPath(crescent, color = gold)
+    drawPath(crescent, color = platinum, style = Stroke(width = 1.dp.toPx()))
+    drawEightPointBling(Offset(center.x + sizePx * 0.34f, center.y - sizePx * 0.08f), sizePx * 0.42f * pulse, indigo, Color.White)
+}
+
+private fun DrawScope.drawIdulFitriLanternCrest(center: Offset, sizePx: Float, pulse: Float) {
+    val gold = Color(0xFFFFD66B)
+    val emerald = Color(0xFF34D399)
+    val bright = Color(0xFFFFF7D1)
+    drawCircle(
+        brush = Brush.radialGradient(
+            listOf(bright.copy(alpha = 0.84f * pulse), gold.copy(alpha = 0.48f * pulse), emerald.copy(alpha = 0.28f), Color.Transparent),
+            center = center,
+            radius = sizePx * 2.35f
+        ),
+        center = center,
+        radius = sizePx * 2.35f
+    )
+    // Golden crescent moon above tiny emerald-gold fanous lantern diamond
+    val crescent = Path().apply {
+        moveTo(center.x + sizePx * 0.22f, center.y - sizePx * 0.86f)
+        cubicTo(
+            center.x - sizePx * 0.78f, center.y - sizePx * 0.72f,
+            center.x - sizePx * 0.78f, center.y + sizePx * 0.22f,
+            center.x + sizePx * 0.22f, center.y + sizePx * 0.34f
+        )
+        cubicTo(
+            center.x - sizePx * 0.30f, center.y + sizePx * 0.04f,
+            center.x - sizePx * 0.30f, center.y - sizePx * 0.56f,
+            center.x + sizePx * 0.22f, center.y - sizePx * 0.86f
+        )
+        close()
+    }
+    drawPath(crescent, color = gold)
+    val lantern = Path().apply {
+        moveTo(center.x + sizePx * 0.28f, center.y - sizePx * 0.22f)
+        lineTo(center.x + sizePx * 0.62f, center.y + sizePx * 0.20f)
+        lineTo(center.x + sizePx * 0.28f, center.y + sizePx * 0.68f)
+        lineTo(center.x - sizePx * 0.06f, center.y + sizePx * 0.20f)
+        close()
+    }
+    drawPath(lantern, color = emerald)
+    drawPath(lantern, color = gold, style = Stroke(width = (sizePx * 0.10f).coerceAtLeast(1.4f)))
+    drawEightPointBling(Offset(center.x + sizePx * 0.28f, center.y + sizePx * 0.20f), sizePx * 0.30f * pulse, bright, Color.White)
+}
+
+private fun DrawScope.drawIdulAdhaSanctuaryCrest(center: Offset, sizePx: Float, pulse: Float) {
+    val gold = Color(0xFFFFE599)
+    val sapphire = Color(0xFF93C5FD)
+    val white = Color(0xFFFFFFFF)
+    drawCircle(
+        brush = Brush.radialGradient(
+            listOf(white.copy(alpha = 0.88f * pulse), gold.copy(alpha = 0.52f * pulse), sapphire.copy(alpha = 0.30f), Color.Transparent),
+            center = center,
+            radius = sizePx * 2.5f
+        ),
+        center = center,
+        radius = sizePx * 2.5f
+    )
+    // Imperial radiant crescent framing a glowing 8-point sanctuary star
+    val crescent = Path().apply {
+        moveTo(center.x + sizePx * 0.12f, center.y - sizePx * 0.94f)
+        cubicTo(
+            center.x - sizePx * 1.12f, center.y - sizePx * 0.72f,
+            center.x - sizePx * 1.12f, center.y + sizePx * 0.72f,
+            center.x + sizePx * 0.12f, center.y + sizePx * 0.94f
+        )
+        cubicTo(
+            center.x - sizePx * 0.48f, center.y + sizePx * 0.48f,
+            center.x - sizePx * 0.48f, center.y - sizePx * 0.48f,
+            center.x + sizePx * 0.12f, center.y - sizePx * 0.94f
+        )
+        close()
+    }
+    drawPath(crescent, color = gold)
+    drawPath(crescent, color = white.copy(alpha = 0.9f), style = Stroke(width = 1.1.dp.toPx()))
+    drawEightPointBling(Offset(center.x + sizePx * 0.28f, center.y), sizePx * 0.52f * pulse, sapphire, white)
+    drawDiamondStar(Offset(center.x + sizePx * 0.28f, center.y - sizePx * 0.72f), sizePx * 0.22f * pulse, gold)
 }
 
 private fun DrawScope.drawImlekLanternCrest(center: Offset, sizePx: Float, pulse: Float) {

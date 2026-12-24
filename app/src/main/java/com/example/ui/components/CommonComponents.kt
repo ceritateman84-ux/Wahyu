@@ -123,8 +123,15 @@ fun WealthHeroBanner(
         tpl.hasOrbitingDiamonds || tpl.hasLibraScales || tpl.hasLionSupremeFx ||
         tpl.hasGalaxyOrbitFx || tpl.hasEagleSupremeFx ||
         tpl.hasThrone3DFx || tpl.hasKingCrown3DFx || tpl.hasQueenCrown3DFx ||
-        tpl.hasImlekFx || tpl.hasNewYearFx || tpl.hasNatalFx
+        tpl.hasImlekFx || tpl.hasNewYearFx || tpl.hasNatalFx ||
+        tpl.hasValentineFx || tpl.hasNyepiFx || tpl.hasIdulFitriFx ||
+        tpl.hasIdulAdhaFx || tpl.hasLadyJusticeFx || tpl.hasConstellationFx
     val insetDp = when {
+        tpl.level >= 28 -> 18.dp
+        tpl.level >= 27 -> 16.dp
+        tpl.level >= 25 -> 14.dp
+        tpl.level >= 23 -> 13.dp
+        tpl.level >= 20 -> 11.dp
         tpl.level >= 15 -> 10.dp
         tpl.hasLibraScales || tpl.hasLionSupremeFx -> 9.dp
         hasOuterFx -> 8.dp
@@ -132,7 +139,12 @@ fun WealthHeroBanner(
     }
     val cornerRadiusDp = if (hasOuterFx) 22.dp else 24.dp
     val borderWidth = when {
-        tpl.level >= 17 -> 2.dp
+        tpl.level >= 28 -> 3.2.dp
+        tpl.level >= 27 -> 3.0.dp
+        tpl.level >= 26 -> 2.8.dp
+        tpl.level >= 25 -> 2.5.dp
+        tpl.level >= 23 -> 2.2.dp
+        tpl.level >= 17 -> 2.0.dp
         tpl.level >= 13 -> 1.8.dp
         tpl.level >= 11 -> 1.5.dp
         tpl.level >= 7 -> 1.2.dp
@@ -186,11 +198,10 @@ fun WealthHeroBanner(
                         .matchParentSize()
                         .background(
                             Brush.horizontalGradient(
-                                listOf(
-                                    tpl.heroStart.copy(alpha = if (tpl.level == 1) 0.85f else 0.88f),
-                                    tpl.heroStart.copy(alpha = if (tpl.level == 1) 0.55f else 0.48f),
-                                    Color.Transparent
-                                )
+                                0.0f to tpl.heroStart.copy(alpha = if (tpl.level == 1) 0.88f else 0.95f),
+                                0.45f to tpl.heroStart.copy(alpha = if (tpl.level == 1) 0.72f else 0.86f),
+                                0.62f to tpl.heroStart.copy(alpha = 0.28f),
+                                1.0f to Color.Transparent
                             )
                         )
                 )
@@ -310,16 +321,46 @@ fun SectionCard(
     content: @Composable () -> Unit
 ) {
     val wealth = DompetKuThemeExtras.wealth
+    val tpl = wealth.activeTemplate
+    val borderAlpha = when {
+        tpl.level >= 25 -> 0.58f
+        tpl.level >= 20 -> 0.46f
+        tpl.level >= 13 -> 0.36f
+        else -> 0.70f
+    }
+    val borderColor = if (tpl.level >= 13) {
+        wealth.glow.copy(alpha = borderAlpha)
+    } else {
+        wealth.subtleBorder.copy(alpha = borderAlpha)
+    }
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .border(1.dp, wealth.subtleBorder.copy(alpha = 0.7f), RoundedCornerShape(20.dp)),
-        shape = RoundedCornerShape(20.dp),
+            .border(if (tpl.level >= 23) 1.2.dp else 1.dp, borderColor, MaterialTheme.shapes.large),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            content()
+        Column {
+            if (tpl.level >= 13) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(1.5.dp)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    Color.Transparent,
+                                    wealth.glow.copy(alpha = if (tpl.level >= 23) 0.65f else 0.40f),
+                                    Color.Transparent
+                                )
+                            )
+                        )
+                )
+            }
+            Column(modifier = Modifier.padding(16.dp)) {
+                content()
+            }
         }
     }
 }
@@ -368,9 +409,15 @@ fun KpiTile(
     modifier: Modifier = Modifier
 ) {
     val wealth = DompetKuThemeExtras.wealth
+    val tpl = wealth.activeTemplate
+    val tileBorder = if (tpl.level >= 13) {
+        wealth.glow.copy(alpha = if (tpl.level >= 23) 0.42f else 0.28f)
+    } else {
+        wealth.subtleBorder.copy(alpha = 0.7f)
+    }
     Surface(
-        modifier = modifier.border(1.dp, wealth.subtleBorder.copy(alpha = 0.7f), RoundedCornerShape(18.dp)),
-        shape = RoundedCornerShape(18.dp),
+        modifier = modifier.border(1.dp, tileBorder, MaterialTheme.shapes.medium),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
@@ -401,7 +448,9 @@ fun KpiTile(
             Spacer(Modifier.height(10.dp))
             Text(
                 text = value,
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontFamily = tpl.fontProfile.headlineFamily
+                ),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -417,9 +466,19 @@ fun SegmentedPillBar(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val wealth = DompetKuThemeExtras.wealth
+    val tpl = wealth.activeTemplate
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (tpl.level >= 15) {
+                    Modifier.border(0.8.dp, wealth.glow.copy(alpha = 0.25f), MaterialTheme.shapes.medium)
+                } else {
+                    Modifier
+                }
+            ),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
         Row(
@@ -441,7 +500,9 @@ fun SegmentedPillBar(
                 ) {
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontFamily = if (active) tpl.fontProfile.headlineFamily else tpl.fontProfile.bodyFamily
+                        ),
                         color = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
