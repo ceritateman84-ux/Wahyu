@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Restore
@@ -101,7 +102,11 @@ fun InsightsScreen(
     calendarPermissionGranted: Boolean = false,
     onRequestCalendarPermission: () -> Unit = {},
     onToggleAutoCalendarTheme: (Boolean) -> Unit = {},
-    onCheckCalendarEvent: () -> Unit = {}
+    onCheckCalendarEvent: () -> Unit = {},
+    notificationPermissionGranted: Boolean = false,
+    onRequestNotificationPermission: () -> Unit = {},
+    onToggleCalendarNotification: (Boolean) -> Unit = {},
+    onTestCalendarNotification: () -> Unit = {}
 ) {
     var subTab by remember { mutableIntStateOf(0) }
 
@@ -149,7 +154,11 @@ fun InsightsScreen(
                 calendarPermissionGranted = calendarPermissionGranted,
                 onRequestCalendarPermission = onRequestCalendarPermission,
                 onToggleAutoCalendarTheme = onToggleAutoCalendarTheme,
-                onCheckCalendarEvent = onCheckCalendarEvent
+                onCheckCalendarEvent = onCheckCalendarEvent,
+                notificationPermissionGranted = notificationPermissionGranted,
+                onRequestNotificationPermission = onRequestNotificationPermission,
+                onToggleCalendarNotification = onToggleCalendarNotification,
+                onTestCalendarNotification = onTestCalendarNotification
             )
         }
     }
@@ -445,7 +454,11 @@ private fun SettingsTab(
     calendarPermissionGranted: Boolean,
     onRequestCalendarPermission: () -> Unit,
     onToggleAutoCalendarTheme: (Boolean) -> Unit,
-    onCheckCalendarEvent: () -> Unit
+    onCheckCalendarEvent: () -> Unit,
+    notificationPermissionGranted: Boolean,
+    onRequestNotificationPermission: () -> Unit,
+    onToggleCalendarNotification: (Boolean) -> Unit,
+    onTestCalendarNotification: () -> Unit
 ) {
     val wealth = DompetKuThemeExtras.wealth
     LazyColumn(
@@ -549,6 +562,59 @@ private fun SettingsTab(
                         onCheckedChange = onToggleAutoCalendarTheme,
                         modifier = Modifier.testTag("auto_calendar_theme_switch")
                     )
+                }
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 10.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Rounded.NotificationsActive,
+                        contentDescription = null,
+                        tint = if (notificationPermissionGranted) wealth.income else wealth.gold
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Notifikasi setelah 1 hari acara",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Muncul setelah 1 hari peringatan kalender & hilang otomatis setelah 1 hari.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = state.settings.calendarNotificationEnabled,
+                        onCheckedChange = onToggleCalendarNotification,
+                        modifier = Modifier.testTag("calendar_notification_switch")
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (!notificationPermissionGranted) {
+                        FilledTonalButton(
+                            onClick = onRequestNotificationPermission,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("notification_permission_button")
+                        ) {
+                            Text("Izinkan Notif", maxLines = 1)
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = onTestCalendarNotification,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("test_calendar_notification_button")
+                    ) {
+                        Text("Tes Notifikasi", maxLines = 1)
+                    }
                 }
                 Spacer(Modifier.height(10.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -673,7 +739,7 @@ private fun SettingsTab(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Edisi v7.0 • 28 Level • Kalender, Hukum & Rasi Bintang",
+                            text = "Edisi v9.0 • 21 Tema Gratis + 7 Event Eksklusif",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

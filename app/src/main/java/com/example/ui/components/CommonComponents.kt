@@ -127,7 +127,7 @@ fun WealthHeroBanner(
         tpl.hasValentineFx || tpl.hasNyepiFx || tpl.hasIdulFitriFx ||
         tpl.hasIdulAdhaFx || tpl.hasLadyJusticeFx || tpl.hasConstellationFx
     val insetDp = when {
-        tpl.level >= 28 -> 18.dp
+        tpl.level >= 28 || tpl.isExclusiveCalendarEvent -> 18.dp
         tpl.level >= 27 -> 16.dp
         tpl.level >= 25 -> 14.dp
         tpl.level >= 23 -> 13.dp
@@ -139,7 +139,7 @@ fun WealthHeroBanner(
     }
     val cornerRadiusDp = if (hasOuterFx) 22.dp else 24.dp
     val borderWidth = when {
-        tpl.level >= 28 -> 3.2.dp
+        tpl.level >= 28 || tpl.isExclusiveCalendarEvent -> 3.2.dp
         tpl.level >= 27 -> 3.0.dp
         tpl.level >= 26 -> 2.8.dp
         tpl.level >= 25 -> 2.5.dp
@@ -243,6 +243,23 @@ fun WealthHeroBanner(
                             style = MaterialTheme.typography.labelMedium,
                             color = Color(0xFFE8F1EE).copy(alpha = 0.94f)
                         )
+                        if (tpl.isExclusiveCalendarEvent) {
+                            Spacer(Modifier.width(8.dp))
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(99.dp))
+                                    .background(tpl.accentGlow.copy(alpha = 0.26f))
+                                    .border(0.8.dp, tpl.accentGlow.copy(alpha = 0.8f), RoundedCornerShape(99.dp))
+                                    .padding(horizontal = 7.dp, vertical = 2.dp)
+                            ) {
+                                Text(
+                                    text = "EKSKLUSIF 1 HARI",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
                     }
                     IconButton(onClick = onTogglePrivacy) {
                         Icon(

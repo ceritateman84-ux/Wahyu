@@ -178,14 +178,22 @@ class DompetKuViewModel @JvmOverloads constructor(
         _debtStrategy.value = strategy
     }
 
-    // 26-Level Templates (semua terbuka gratis otomatis, pilihan tersimpan aman saat Reset Semua Data)
+    // 28-Level Templates (semua terbuka gratis otomatis, pilihan tersimpan aman saat Reset Semua Data)
     private val _todayCalendarEvent = MutableStateFlow<com.example.util.DetectedCalendarEvent?>(null)
     val todayCalendarEvent: StateFlow<com.example.util.DetectedCalendarEvent?> = _todayCalendarEvent.asStateFlow()
 
     fun selectTemplate(templateId: String) = viewModelScope.launch {
-        prefs.setActiveTemplate(templateId)
         val tpl = com.example.ui.theme.AppTemplates.byId(templateId)
-        _messages.tryEmit("Tampilan '${tpl.name}' (Lv.${tpl.level}) aktif!")
+        val todayEvt = _todayCalendarEvent.value
+        if (tpl.isExclusiveCalendarEvent && todayEvt?.templateId != tpl.id) {
+            _messages.tryEmit("Tema eksklusif '${tpl.name}' terkunci. Terbuka otomatis 1 hari saat ${tpl.calendarEventLabel}.")
+            return@launch
+        }
+        prefs.setActiveTemplate(templateId)
+        _messages.tryEmit(
+            if (tpl.isExclusiveCalendarEvent) "Tema eksklusif '${tpl.name}' aktif untuk peringatan hari ini!"
+            else "Tampilan '${tpl.name}' (Lv.${tpl.level}) aktif!"
+        )
     }
 
     fun setAutoCalendarThemeEnabled(enabled: Boolean) = viewModelScope.launch {
@@ -197,20 +205,185 @@ class DompetKuViewModel @JvmOverloads constructor(
         if (enabled) checkAndApplyTodayCalendarEvent(forceApply = false)
     }
 
+    fun setCalendarNotificationEnabled(enabled: Boolean) = viewModelScope.launch {
+        val appContext = getApplication<Application>()
+        prefs.setCalendarNotificationEnabled(enabled)
+        if (!enabled) {
+            com.example.util.CalendarNotificationHelper.cancelShowAlarm(appContext)
+            com.example.util.CalendarNotificationHelper.cancelAfterEventNotification(appContext)
+            prefs.dismissPostEventNotification(markHandledKey = null)
+            _messages.tryEmit("Notifikasi acara kalender dimatikan.")
+        } else {
+            _messages.tryEmit("Notifikasi aktif: muncul setelah 1 hari acara & hilang otomatis dalam 1 hari.")
+            checkAndApplyTodayCalendarEvent(forceApply = false)
+        }
+    }
+
+    fun testAfterEventNotification() = viewModelScope.launch {
+        val appContext = getApplication<Application>()
+        val settings = prefs.settingsFlow.first()
+        val now = System.currentTimeMillis()
+        val expiresAt = now + com.example.util.CalendarNotificationHelper.ONE_DAY_MILLIS
+        val title = _todayCalendarEvent.value?.title
+            ?: settings.trackedEventTitle.ifBlank { "Acara Kalender" }
+        val testKey = "preview_${now / 60_000L}"
+        prefs.markPostEventNotificationShown(
+            eventKey = testKey,
+            eventTitle = title,
+            shownAtMillis = now,
+            expiresAtMillis = expiresAt
+        )
+        val shown = com.example.util.CalendarNotificationHelper.showAfterEventNotification(
+            context = appContext,
+            eventKey = testKey,
+            eventTitle = title,
+            preEventTemplateId = settings.preEventTemplateId,
+            expiresAtMillis = expiresAt
+        )
+        _messages.tryEmit(
+            if (shown) "Notifikasi uji dikirim! Otomatis hilang setelah 1 hari."
+            else "Pengingat tampil di Beranda (izinkan notifikasi agar muncul di bar atas). Otomatis hilang 1 hari."
+        )
+    }
+
+    fun restorePreEventThemeFromNotice() = viewModelScope.launch {
+        val appContext = getApplication<Application>()
+        val settings = prefs.settingsFlow.first()
+        val preName = settings.preEventTemplateId
+            .takeIf { it in com.example.ui.theme.AppTemplates.allIds }
+            ?.let { com.example.ui.theme.AppTemplates.byId(it).name }
+        com.example.util.CalendarNotificationHelper.cancelAfterEventNotification(appContext)
+        prefs.restorePreEventTemplateAndDismiss()
+        _messages.tryEmit(
+            if (preName != null) "Kembali ke tema awal '$preName'."
+            else "Pengingat kalender ditutup."
+        )
+    }
+
+    fun dismissPostEventNotice() = viewModelScope.launch {
+        val appContext = getApplication<Application>()
+        com.example.util.CalendarNotificationHelper.cancelAfterEventNotification(appContext)
+        prefs.dismissPostEventNotification()
+        _messages.tryEmit("Notifikasi kalender ditutup.")
+    }
+
     fun checkAndApplyTodayCalendarEvent(forceApply: Boolean = false) = viewModelScope.launch {
+        val appContext = getApplication<Application>()
+        val now = System.currentTimeMillis()
+        var currentSettings = prefs.settingsFlow.first()
+
+        // 1. Hapus otomatis notifikasi pasca-acara jika sudah tampil selama 1 hari (24 jam),
+        //    atau sinkronkan ulang (mis. setelah izin notifikasi baru saja diberikan).
+        if (currentSettings.postEventNotifEventKey.isNotBlank()) {
+            if (now >= currentSettings.postEventNotifExpiresAtMillis) {
+                com.example.util.CalendarNotificationHelper.cancelAfterEventNotification(appContext)
+                prefs.dismissPostEventNotification(markHandledKey = currentSettings.postEventNotifEventKey)
+                currentSettings = prefs.settingsFlow.first()
+            } else if (currentSettings.calendarNotificationEnabled) {
+                com.example.util.CalendarNotificationHelper.showAfterEventNotification(
+                    context = appContext,
+                    eventKey = currentSettings.postEventNotifEventKey,
+                    eventTitle = currentSettings.postEventNotifTitle.ifBlank { "Acara Kalender" },
+                    preEventTemplateId = currentSettings.preEventTemplateId,
+                    expiresAtMillis = currentSettings.postEventNotifExpiresAtMillis
+                )
+            }
+        }
+
+        // 2. Jika acara kalender sebelumnya sudah diperingati selama 1 hari, tampilkan notifikasi kalender
+        if (currentSettings.calendarNotificationEnabled &&
+            currentSettings.trackedEventKey.isNotBlank() &&
+            currentSettings.trackedEventStartMillis > 0L &&
+            currentSettings.handledAfterEventKey != currentSettings.trackedEventKey &&
+            currentSettings.postEventNotifEventKey != currentSettings.trackedEventKey
+        ) {
+            val triggerAt = currentSettings.trackedEventStartMillis +
+                com.example.util.CalendarNotificationHelper.ONE_DAY_MILLIS
+            if (now >= triggerAt) {
+                val expiresAt = now + com.example.util.CalendarNotificationHelper.ONE_DAY_MILLIS
+                prefs.markPostEventNotificationShown(
+                    eventKey = currentSettings.trackedEventKey,
+                    eventTitle = currentSettings.trackedEventTitle.ifBlank { "Acara Kalender" },
+                    shownAtMillis = now,
+                    expiresAtMillis = expiresAt
+                )
+                com.example.util.CalendarNotificationHelper.showAfterEventNotification(
+                    context = appContext,
+                    eventKey = currentSettings.trackedEventKey,
+                    eventTitle = currentSettings.trackedEventTitle.ifBlank { "Acara Kalender" },
+                    preEventTemplateId = currentSettings.preEventTemplateId,
+                    expiresAtMillis = expiresAt
+                )
+                currentSettings = prefs.settingsFlow.first()
+            } else {
+                com.example.util.CalendarNotificationHelper.scheduleShowAlarm(
+                    context = appContext,
+                    eventKey = currentSettings.trackedEventKey,
+                    eventTitle = currentSettings.trackedEventTitle.ifBlank { "Acara Kalender" },
+                    preEventTemplateId = currentSettings.preEventTemplateId,
+                    triggerAtMillis = triggerAt
+                )
+            }
+        }
+
+        // 3. Deteksi acara hari ini dari Kalender HP / jadwal offline
         val detected = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            com.example.util.CalendarEventDetector.detectTodayEvent(getApplication())
+            com.example.util.CalendarEventDetector.detectTodayEvent(appContext)
         }
         _todayCalendarEvent.value = detected
+
+        // 3b. Kunci & kembalikan otomatis jika sedang memakai tema acara kalender yang harinya SUDAH berakhir!
+        val activeTemplateNow = com.example.ui.theme.AppTemplates.byId(currentSettings.activeTemplateId)
+        if (activeTemplateNow.isExclusiveCalendarEvent && detected?.templateId != activeTemplateNow.id) {
+            val safeFallbackId = currentSettings.preEventTemplateId
+                .takeIf {
+                    it in com.example.ui.theme.AppTemplates.allIds &&
+                        !com.example.ui.theme.AppTemplates.byId(it).isExclusiveCalendarEvent
+                }
+                ?: com.example.ui.theme.AppTemplates.DEFAULT_ID
+            prefs.revertExpiredEventTheme(safeFallbackId)
+            val fallbackName = com.example.ui.theme.AppTemplates.byId(safeFallbackId).name
+            _messages.tryEmit("Peringatan '${activeTemplateNow.name}' telah berakhir. Tema eksklusif dikunci kembali & tampilan beralih ke '$fallbackName'.")
+        }
+
         if (detected != null) {
-            val currentSettings = prefs.settingsFlow.first()
+            val refreshedBeforeApply = prefs.settingsFlow.first()
             val shouldAutoApply = forceApply || (
-                currentSettings.autoCalendarThemeEnabled &&
-                    currentSettings.lastAutoAppliedEventKey != detected.eventKey
+                refreshedBeforeApply.autoCalendarThemeEnabled &&
+                    refreshedBeforeApply.lastAutoAppliedEventKey != detected.eventKey
                 )
             if (shouldAutoApply) {
-                prefs.applyAutoEventTemplate(detected.eventKey, detected.templateId)
-                _messages.tryEmit("${detected.greeting} Tema '${detected.template.name}' direkomendasikan & dipasang (bisa diganti kapan saja).")
+                prefs.applyAutoEventTemplate(
+                    eventKey = detected.eventKey,
+                    eventTitle = detected.title,
+                    templateId = detected.templateId,
+                    startMillis = now
+                )
+                _messages.tryEmit("${detected.greeting} Tema eksklusif '${detected.template.name}' terbuka otomatis 1 hari!")
+            } else if (refreshedBeforeApply.trackedEventKey != detected.eventKey) {
+                prefs.recordTrackedCalendarEvent(
+                    eventKey = detected.eventKey,
+                    eventTitle = detected.title,
+                    templateId = detected.templateId,
+                    startMillis = now
+                )
+            }
+
+            // Jadwalkan notifikasi setelah 1 hari memperingati acara (tanpa menggeser waktu mulai asli)
+            val refreshed = prefs.settingsFlow.first()
+            if (refreshed.calendarNotificationEnabled &&
+                refreshed.trackedEventKey == detected.eventKey &&
+                refreshed.handledAfterEventKey != detected.eventKey &&
+                refreshed.postEventNotifEventKey != detected.eventKey
+            ) {
+                val startMs = refreshed.trackedEventStartMillis.takeIf { it > 0L } ?: now
+                com.example.util.CalendarNotificationHelper.scheduleShowAlarm(
+                    context = appContext,
+                    eventKey = detected.eventKey,
+                    eventTitle = detected.title,
+                    preEventTemplateId = refreshed.preEventTemplateId,
+                    triggerAtMillis = startMs + com.example.util.CalendarNotificationHelper.ONE_DAY_MILLIS
+                )
             }
         }
     }

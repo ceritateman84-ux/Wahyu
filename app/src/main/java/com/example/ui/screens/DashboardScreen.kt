@@ -69,9 +69,11 @@ import com.example.ui.components.WealthHeroBanner
 import com.example.ui.components.walletIcon
 import androidx.compose.foundation.border
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.NotificationsActive
 import com.example.ui.theme.AppTemplates
 import com.example.ui.theme.DompetKuThemeExtras
 import com.example.ui.theme.ThemeMode
+import com.example.util.CalendarNotificationHelper
 import com.example.util.DetectedCalendarEvent
 import com.example.util.Formatters
 import com.example.viewmodel.DompetKuUiState
@@ -91,7 +93,9 @@ fun DashboardScreen(
     onTransfer: () -> Unit = {},
     onOpenBusiness: () -> Unit = {},
     todayEvent: DetectedCalendarEvent? = null,
-    onApplyEventTheme: (String) -> Unit = {}
+    onApplyEventTheme: (String) -> Unit = {},
+    onRestorePreEventTheme: () -> Unit = {},
+    onDismissPostEventNotice: () -> Unit = {}
 ) {
     val wealth = DompetKuThemeExtras.wealth
     val snap = state.snapshot
@@ -210,6 +214,83 @@ fun DashboardScreen(
                                 text = if (isAlreadyActive) "Ganti Tema" else "Pakai Tema",
                                 maxLines = 1
                             )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Post-Event Calendar Notification Banner (muncul setelah 1 hari acara, hilang otomatis dalam 1 hari)
+        val postEventKey = state.settings.postEventNotifEventKey
+        val postEventExpiresAt = state.settings.postEventNotifExpiresAtMillis
+        val nowMillis = System.currentTimeMillis()
+        if (postEventKey.isNotBlank() && postEventExpiresAt > nowMillis) {
+            item {
+                val remainingText = CalendarNotificationHelper.formatRemainingShort(postEventExpiresAt - nowMillis)
+                val hasPreTheme = state.settings.preEventTemplateId.isNotBlank() &&
+                    state.settings.preEventTemplateId in AppTemplates.allIds
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(
+                            width = 1.dp,
+                            color = wealth.gold.copy(alpha = 0.55f),
+                            shape = MaterialTheme.shapes.large
+                        )
+                        .testTag("post_event_calendar_notice")
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Rounded.NotificationsActive,
+                                contentDescription = "Notifikasi kalender",
+                                tint = wealth.gold,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "1 hari memperingati ${state.settings.postEventNotifTitle} selesai",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "Notifikasi hilang otomatis dalam $remainingText.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            TextButton(
+                                onClick = onDismissPostEventNotice,
+                                modifier = Modifier.testTag("post_event_notice_dismiss")
+                            ) {
+                                Text("Tutup")
+                            }
+                            if (hasPreTheme) {
+                                Spacer(Modifier.width(6.dp))
+                                FilledTonalButton(
+                                    onClick = onRestorePreEventTheme,
+                                    modifier = Modifier.testTag("post_event_notice_restore")
+                                ) {
+                                    Text("Tema Awal")
+                                }
+                            }
                         }
                     }
                 }

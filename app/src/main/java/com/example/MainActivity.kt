@@ -1,6 +1,7 @@
 package com.example
 
 import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -95,6 +96,7 @@ import com.example.ui.theme.AppTemplates
 import com.example.ui.theme.DompetKuTheme
 import com.example.ui.theme.ThemeMode
 import com.example.util.CalendarEventDetector
+import com.example.util.CalendarNotificationHelper
 import com.example.viewmodel.BusinessViewModel
 import com.example.viewmodel.DompetKuViewModel
 import kotlinx.coroutines.Dispatchers
@@ -156,6 +158,21 @@ private fun DompetKuApp(
             vm.notifyMessage("Izin kalender aktif! Hari besar akan otomatis direkomendasikan.")
         } else {
             vm.notifyMessage("Izin kalender dilewati. Jadwal hari besar offline tetap aktif.")
+        }
+    }
+
+    var notificationPermissionGranted by remember {
+        mutableStateOf(CalendarNotificationHelper.hasNotificationPermission(context))
+    }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        notificationPermissionGranted = granted
+        if (granted) {
+            vm.notifyMessage("Izin notifikasi aktif! Notifikasi kalender muncul setelah 1 hari acara & hilang otomatis dalam 1 hari.")
+            vm.checkAndApplyTodayCalendarEvent(forceApply = false)
+        } else {
+            vm.notifyMessage("Izin notifikasi dilewati. Pengingat tetap tampil di Beranda selama 1 hari.")
         }
     }
 
@@ -368,6 +385,7 @@ private fun DompetKuApp(
                         ) {
                             ThemeStoreScreen(
                                 activeTemplateId = state.settings.activeTemplateId,
+                                todayEvent = todayCalendarEvent,
                                 onBack = { showThemeStore = false },
                                 onSelectTemplate = { tpl -> vm.selectTemplate(tpl.id) }
                             )
@@ -479,7 +497,9 @@ private fun DompetKuApp(
                                             },
                                             onOpenBusiness = { showBusinessMode = true },
                                             todayEvent = todayCalendarEvent,
-                                            onApplyEventTheme = { tplId -> vm.selectTemplate(tplId) }
+                                            onApplyEventTheme = { tplId -> vm.selectTemplate(tplId) },
+                                            onRestorePreEventTheme = vm::restorePreEventThemeFromNotice,
+                                            onDismissPostEventNotice = vm::dismissPostEventNotice
                                         )
 
                                         AppTab.MONEY -> MoneyScreen(
@@ -562,6 +582,26 @@ private fun DompetKuApp(
                                             onToggleAutoCalendarTheme = vm::setAutoCalendarThemeEnabled,
                                             onCheckCalendarEvent = {
                                                 vm.checkAndApplyTodayCalendarEvent(forceApply = true)
+                                            },
+                                            notificationPermissionGranted = notificationPermissionGranted,
+                                            onRequestNotificationPermission = {
+                                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                                } else {
+                                                    notificationPermissionGranted = CalendarNotificationHelper.hasNotificationPermission(context)
+                                                }
+                                            },
+                                            onToggleCalendarNotification = { enabled ->
+                                                vm.setCalendarNotificationEnabled(enabled)
+                                                if (enabled && !notificationPermissionGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                                }
+                                            },
+                                            onTestCalendarNotification = {
+                                                if (!notificationPermissionGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                                }
+                                                vm.testAfterEventNotification()
                                             }
                                         )
                                     }

@@ -685,15 +685,17 @@ fun LuxuryOuterAuraAndCreatures(
                 template.hasLibraScales -> listOf(Color(0xFFFFE599), Color(0xFFC084FC), Color(0xFF7DD3FC))
                 else -> listOf(template.accentGlow, template.particleSecondary)
             }
+            val isExclusive = template.isExclusiveCalendarEvent
             val outerLayers = when {
                 isMiniPreview -> when {
-                    template.level >= 28 -> 7
+                    template.level >= 28 || isExclusive -> 7
                     template.level >= 27 -> 6
                     template.level >= 26 -> 5
                     template.level >= 24 -> 4
                     else -> 3
                 }
                 template.level >= 28 -> 10
+                isExclusive -> 10
                 template.level >= 27 -> 9
                 template.level >= 26 -> 8
                 template.level >= 25 -> 7
@@ -705,13 +707,14 @@ fun LuxuryOuterAuraAndCreatures(
             }
             val stepDp = when {
                 isMiniPreview -> 1.6f
-                template.level >= 28 -> 1.9f
+                isExclusive || template.level >= 28 -> 1.95f
                 template.level >= 27 -> 2.0f
                 template.level >= 25 -> 2.15f
                 template.level >= 23 -> 2.3f
                 else -> 2.6f
             }
             val strokeScale = when {
+                isExclusive -> 2.0f
                 template.level >= 28 -> 1.92f
                 template.level >= 27 -> 1.85f
                 template.level >= 25 -> 1.75f
@@ -722,6 +725,7 @@ fun LuxuryOuterAuraAndCreatures(
                 val expand = (i * stepDp).dp.toPx()
                 val col = auraPalette[(i - 1) % auraPalette.size]
                 val baseAlpha = when {
+                    isExclusive -> 0.36f
                     template.level >= 28 -> 0.32f
                     template.level >= 27 -> 0.30f
                     template.level >= 25 -> 0.28f
@@ -730,13 +734,13 @@ fun LuxuryOuterAuraAndCreatures(
                     template.level >= 13 -> 0.19f
                     else -> 0.15f
                 }
-                val alpha = (baseAlpha * auraPulse / (i * 0.58f)).coerceIn(0.04f, 0.32f)
+                val alpha = (baseAlpha * auraPulse / (i * 0.56f)).coerceIn(0.04f, 0.36f)
                 drawRoundRect(
                     color = col.copy(alpha = alpha),
                     topLeft = Offset(inset - expand, inset - expand),
                     size = Size(rectW + expand * 2f, rectH + expand * 2f),
                     cornerRadius = CornerRadius(corner + expand, corner + expand),
-                    style = Stroke(width = (expand * strokeScale).coerceAtLeast(2.8f))
+                    style = Stroke(width = (expand * strokeScale).coerceAtLeast(3.0f))
                 )
             }
         }

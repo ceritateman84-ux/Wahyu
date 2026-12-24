@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.FontDownload
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Button
@@ -60,14 +61,21 @@ import com.example.ui.components.rememberLevelTextShimmerBrush
 import com.example.ui.theme.AppTemplate
 import com.example.ui.theme.AppTemplates
 import com.example.ui.theme.HeroMotif
+import com.example.util.DetectedCalendarEvent
 
 @Composable
 fun ThemeStoreScreen(
     activeTemplateId: String,
+    todayEvent: DetectedCalendarEvent? = null,
     onBack: () -> Unit,
     onSelectTemplate: (AppTemplate) -> Unit
 ) {
     val activeTemplate = AppTemplates.byId(activeTemplateId)
+    val regularCount = AppTemplates.all.count { !it.isExclusiveCalendarEvent }
+    val eventCount = AppTemplates.all.count { it.isExclusiveCalendarEvent }
+    val liveEventTemplate = todayEvent?.let { evt ->
+        AppTemplates.all.firstOrNull { it.id == evt.templateId }
+    }
 
     Column(
         modifier = Modifier
@@ -95,7 +103,7 @@ fun ThemeStoreScreen(
                     fontSizeSp = 21f
                 )
                 Text(
-                    text = "${AppTemplates.all.size} level tema • Semua terbuka gratis",
+                    text = "$regularCount tema gratis • $eventCount edisi acara eksklusif",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -152,13 +160,13 @@ fun ThemeStoreScreen(
                         Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Semua ${AppTemplates.all.size} level terbuka otomatis tanpa iklan!",
+                                text = "$regularCount Tema Reguler Gratis • $eventCount Tema Acara Eksklusif",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Dinilai dari detail gambar mewah, aura tebal lembut & animasi elegan — hingga Valentine, Nyepi, Idul Fitri, Idul Adha, Dewi Keadilan Agung & Rasi Bintang Celestial. Semua otomatis berubah dari kotak hingga font aplikasi. Data pribadi & usaha aman saat update APK.",
+                                text = "Tema acara kalender (Imlek, Tahun Baru, Natal, Valentine, Nyepi, Idul Fitri & Idul Adha) didesain super eksklusif — terbuka otomatis 1 hari saat peringatan & terkunci kembali setelah acara berakhir.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -167,12 +175,73 @@ fun ThemeStoreScreen(
                 }
             }
 
-            // Show all 28 progressive luxury templates
-            items(AppTemplates.all, key = { it.id }) { tpl ->
-                val isActive = tpl.id == activeTemplateId
+            // Highlight today's live exclusive calendar event at the very top!
+            if (liveEventTemplate != null && todayEvent != null) {
+                item(key = "live_event_spotlight") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoAwesome,
+                                contentDescription = null,
+                                tint = liveEventTemplate.accentGlow,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = "ACARA HARI INI • TERBUKA EKSKLUSIF 1 HARI",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = liveEventTemplate.accentGlow
+                            )
+                        }
+                        TemplateLevelCard(
+                            template = liveEventTemplate,
+                            isActive = liveEventTemplate.id == activeTemplateId,
+                            isLocked = false,
+                            isLiveToday = true,
+                            onSelect = { onSelectTemplate(liveEventTemplate) }
+                        )
+                    }
+                }
+            }
+
+            // Regular permanently-free themes
+            item(key = "header_regular") {
+                Text(
+                    text = "KOLEKSI REGULER ($regularCount TEMA GRATIS)",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
+            }
+            items(AppTemplates.all.filter { !it.isExclusiveCalendarEvent }, key = { it.id }) { tpl ->
                 TemplateLevelCard(
                     template = tpl,
-                    isActive = isActive,
+                    isActive = tpl.id == activeTemplateId,
+                    isLocked = false,
+                    isLiveToday = false,
+                    onSelect = { onSelectTemplate(tpl) }
+                )
+            }
+
+            // Exclusive time-limited calendar event themes
+            item(key = "header_exclusive_events") {
+                Text(
+                    text = "EDISI EKSKLUSIF ACARA KALENDER ($eventCount TEMA)",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 10.dp)
+                )
+            }
+            items(AppTemplates.all.filter { it.isExclusiveCalendarEvent }, key = { "evt_${it.id}" }) { tpl ->
+                val isLive = todayEvent?.templateId == tpl.id
+                TemplateLevelCard(
+                    template = tpl,
+                    isActive = tpl.id == activeTemplateId,
+                    isLocked = !isLive,
+                    isLiveToday = isLive,
                     onSelect = { onSelectTemplate(tpl) }
                 )
             }
@@ -188,7 +257,7 @@ fun ThemeStoreScreen(
                     ByWahyuBadge()
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "DompetKu v7.0 • 28-Level Luxury Edition • by.wahyu",
+                        text = "DompetKu v9.0 • Exclusive Calendar Edition • by.wahyu",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -203,10 +272,19 @@ fun ThemeStoreScreen(
 private fun TemplateLevelCard(
     template: AppTemplate,
     isActive: Boolean,
+    isLocked: Boolean = false,
+    isLiveToday: Boolean = false,
     onSelect: () -> Unit
 ) {
-    val shimmerBorder = if (template.level >= 9 || isActive) {
+    val shimmerBorder = if (!isLocked && (template.level >= 9 || isActive || isLiveToday)) {
         rememberHeroShimmerBrush(template)
+    } else if (isLocked) {
+        Brush.linearGradient(
+            listOf(
+                template.accentGlow.copy(alpha = 0.45f),
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+            )
+        )
     } else {
         Brush.linearGradient(
             listOf(
@@ -216,15 +294,16 @@ private fun TemplateLevelCard(
         )
     }
 
-    val hasOuterFx = template.hasOuterAura || template.hasMovingDragon || template.hasMovingButterfly ||
+    val hasOuterFx = !isLocked && (template.hasOuterAura || template.hasMovingDragon || template.hasMovingButterfly ||
         template.hasOrbitingDiamonds || template.hasLibraScales || template.hasLionSupremeFx ||
         template.hasGalaxyOrbitFx || template.hasEagleSupremeFx ||
         template.hasThrone3DFx || template.hasKingCrown3DFx || template.hasQueenCrown3DFx ||
         template.hasImlekFx || template.hasNewYearFx || template.hasNatalFx ||
         template.hasValentineFx || template.hasNyepiFx || template.hasIdulFitriFx ||
-        template.hasIdulAdhaFx || template.hasLadyJusticeFx || template.hasConstellationFx
+        template.hasIdulAdhaFx || template.hasLadyJusticeFx || template.hasConstellationFx)
     val previewInsetDp = when {
-        template.level >= 28 -> 16.dp
+        isLocked -> 0.dp
+        template.level >= 28 || isLiveToday -> 16.dp
         template.level >= 27 -> 14.dp
         template.level >= 25 -> 12.dp
         template.level >= 23 -> 11.dp
@@ -257,13 +336,13 @@ private fun TemplateLevelCard(
         HeroMotif.ROYAL_GOLDEN_THRONE -> "Kursi Tahta + Aura Ruby"
         HeroMotif.IMPERIAL_KING_CROWN -> "Mahkota Raja + Aura Safir"
         HeroMotif.SUPREME_QUEEN_CROWN -> "Mahkota Ratu + Aura Mutiara"
-        HeroMotif.IMLEK_ROYAL_LANTERN -> "Lampion Emas + Aura 5 Lapis"
-        HeroMotif.NEW_YEAR_GALA -> "Kembang Api Sampanye + Aura 5 Lapis"
-        HeroMotif.NATAL_ROYAL_EVE -> "Bintang Betlehem + Aura 5 Lapis"
-        HeroMotif.VALENTINE_ROYAL_HEART -> "Hati Rose-Quartz + Aura 5 Lapis"
-        HeroMotif.NYEPI_SACRED_SILENCE -> "Candi Bentar Bali + Aura 6 Lapis"
-        HeroMotif.IDUL_FITRI_ROYAL -> "Lentera Fanous + Aura 7 Lapis"
-        HeroMotif.IDUL_ADHA_SUPREME -> "Gerbang Agung + Aura 8 Lapis"
+        HeroMotif.IMLEK_ROYAL_LANTERN -> "Eksklusif Imlek • Aura Istana 10 Lapis"
+        HeroMotif.NEW_YEAR_GALA -> "Eksklusif Tahun Baru • Aura Gala 10 Lapis"
+        HeroMotif.NATAL_ROYAL_EVE -> "Eksklusif Natal • Aura Katedral 10 Lapis"
+        HeroMotif.VALENTINE_ROYAL_HEART -> "Eksklusif Valentine • Aura Velvet 10 Lapis"
+        HeroMotif.NYEPI_SACRED_SILENCE -> "Eksklusif Nyepi • Aura Sakral 10 Lapis"
+        HeroMotif.IDUL_FITRI_ROYAL -> "Eksklusif Idul Fitri • Aura Istana 10 Lapis"
+        HeroMotif.IDUL_ADHA_SUPREME -> "Eksklusif Idul Adha • Aura Agung 10 Lapis"
         HeroMotif.LADY_JUSTICE_SOVEREIGN -> "Dewi Keadilan + Timbangan Bergerak • Aura 9 Lapis"
         HeroMotif.CELESTIAL_CONSTELLATION -> "Rasi Bintang + Astrolabe • Aura 10 Lapis"
     }
@@ -355,6 +434,41 @@ private fun TemplateLevelCard(
                     modifier = Modifier.matchParentSize()
                 )
 
+                // Frosted dark obsidian lock veil over inactive calendar event previews so art stays gorgeous yet clearly exclusive
+                if (isLocked) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .background(Color.Black.copy(alpha = 0.42f))
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(99.dp),
+                        color = Color.Black.copy(alpha = 0.72f),
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .border(1.dp, template.accentGlow.copy(alpha = 0.85f), RoundedCornerShape(99.dp))
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Lock,
+                                contentDescription = "Terkunci",
+                                tint = template.accentGlow,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = "TERKUNCI • EKSKLUSIF",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -396,21 +510,35 @@ private fun TemplateLevelCard(
 
                         Surface(
                             shape = RoundedCornerShape(99.dp),
-                            color = if (isActive) Color(0xFF10B981) else Color.White.copy(alpha = 0.24f)
+                            color = when {
+                                isActive -> Color(0xFF10B981)
+                                isLiveToday -> Color(0xFFD97706)
+                                isLocked -> Color.Black.copy(alpha = 0.68f)
+                                else -> Color.White.copy(alpha = 0.24f)
+                            }
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
-                                    imageVector = if (isActive) Icons.Rounded.CheckCircle else Icons.Rounded.AutoAwesome,
+                                    imageVector = when {
+                                        isActive -> Icons.Rounded.CheckCircle
+                                        isLocked -> Icons.Rounded.Lock
+                                        else -> Icons.Rounded.AutoAwesome
+                                    },
                                     contentDescription = null,
-                                    tint = Color.White,
+                                    tint = if (isLocked) template.accentGlow else Color.White,
                                     modifier = Modifier.size(12.dp)
                                 )
                                 Spacer(Modifier.width(4.dp))
                                 Text(
-                                    text = if (isActive) "AKTIF" else "GRATIS",
+                                    text = when {
+                                        isActive -> "AKTIF"
+                                        isLiveToday -> "LIVE 1 HARI"
+                                        isLocked -> "ACARA"
+                                        else -> "GRATIS"
+                                    },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold
@@ -548,8 +676,23 @@ private fun TemplateLevelCard(
                 ) {
                     Text("Terpasang")
                 }
+            } else if (isLocked) {
+                FilledTonalButton(
+                    onClick = onSelect,
+                    modifier = Modifier.testTag("locked_theme_${template.id}")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Lock,
+                        contentDescription = null,
+                        tint = template.accentGlow,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Text("Terkunci")
+                }
             } else {
                 val btnColor = when {
+                    isLiveToday -> Color(0xFFD97706)
                     template.hasConstellationFx -> Color(0xFF0284C7)
                     template.hasLadyJusticeFx -> Color(0xFF9F1239)
                     template.hasIdulAdhaFx -> Color(0xFFB45309)
@@ -577,7 +720,7 @@ private fun TemplateLevelCard(
                     ),
                     modifier = Modifier.testTag("apply_theme_${template.id}")
                 ) {
-                    Text("Pasang")
+                    Text(if (isLiveToday) "Pakai 1 Hari" else "Pasang")
                 }
             }
         }
