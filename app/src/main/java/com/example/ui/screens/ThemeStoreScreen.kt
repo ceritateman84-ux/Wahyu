@@ -151,13 +151,13 @@ fun ThemeStoreScreen(
                         Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Semua 14 level terbuka otomatis tanpa iklan!",
+                                text = "Semua ${AppTemplates.all.size} level terbuka otomatis tanpa iklan!",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Pilih langsung dari Standar Emerald hingga Timbangan Libra & Singa Raja Supreme. Setiap level hadir dengan bentuk font & aura berbeda.",
+                                text = "Dari Standar Emerald hingga Timbangan Libra, Singa Raja, Galaksi Nebula & Elang Emas Maharaja. Data tetap aman saat update APK.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -187,7 +187,7 @@ fun ThemeStoreScreen(
                     ByWahyuBadge()
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "DompetKu 14-Level Luxury Edition • by.wahyu",
+                        text = "DompetKu v2.0 • 16-Level Luxury Edition • by.wahyu",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -216,9 +216,11 @@ private fun TemplateLevelCard(
     }
 
     val hasOuterFx = template.hasOuterAura || template.hasMovingDragon || template.hasMovingButterfly ||
-        template.hasOrbitingDiamonds || template.hasLibraScales || template.hasLionSupremeFx
+        template.hasOrbitingDiamonds || template.hasLibraScales || template.hasLionSupremeFx ||
+        template.hasGalaxyOrbitFx || template.hasEagleSupremeFx
     val previewInsetDp = when {
-        template.hasLionSupremeFx -> 8.dp
+        template.hasEagleSupremeFx -> 9.dp
+        template.hasGalaxyOrbitFx || template.hasLionSupremeFx -> 8.dp
         template.hasLibraScales -> 7.dp
         hasOuterFx -> 6.dp
         else -> 0.dp
@@ -241,6 +243,8 @@ private fun TemplateLevelCard(
         HeroMotif.IMPERIAL_GOLDEN_DRAGON -> "Naga Emas 24K + Aura Api & Keliling"
         HeroMotif.CELESTIAL_LIBRA_SCALES -> "Timbangan Libra + Aura Prisma & Beling-Beling"
         HeroMotif.SUPREME_SOLAR_LION -> "Singa Raja + Mahkota, Komet Kembar & Aura Surya"
+        HeroMotif.GALAXY_SPIRAL_NEBULA -> "Galaksi Spiral + Planet Orbit & Bintang Jatuh"
+        HeroMotif.ROYAL_GOLDEN_EAGLE -> "Elang Emas 24K + Sayap Hidup, Petir & 7 Aura"
     }
 
     Column(
@@ -262,7 +266,8 @@ private fun TemplateLevelCard(
                 .fillMaxWidth()
                 .height(
                     when {
-                        template.hasLionSupremeFx -> 130.dp
+                        template.hasEagleSupremeFx -> 136.dp
+                        template.hasGalaxyOrbitFx || template.hasLionSupremeFx -> 130.dp
                         template.hasLibraScales -> 124.dp
                         hasOuterFx -> 114.dp
                         else -> 102.dp
@@ -492,6 +497,8 @@ private fun TemplateLevelCard(
                 }
             } else {
                 val btnColor = when {
+                    template.hasEagleSupremeFx -> Color(0xFFB7791F)
+                    template.hasGalaxyOrbitFx -> Color(0xFF4338CA)
                     template.hasLionSupremeFx -> Color(0xFFB45309)
                     template.hasLibraScales -> Color(0xFF6D28D9)
                     template.level == 12 -> Color(0xFFD4921E)

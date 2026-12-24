@@ -113,15 +113,19 @@ fun WealthHeroBanner(
     val wealth = DompetKuThemeExtras.wealth
     val tpl = wealth.activeTemplate
     val shimmerBrush = rememberHeroShimmerBrush(tpl)
-    val hasOuterFx = tpl.hasOuterAura || tpl.hasMovingDragon || tpl.hasMovingButterfly || tpl.hasOrbitingDiamonds || tpl.hasLibraScales || tpl.hasLionSupremeFx
+    val hasOuterFx = tpl.hasOuterAura || tpl.hasMovingDragon || tpl.hasMovingButterfly ||
+        tpl.hasOrbitingDiamonds || tpl.hasLibraScales || tpl.hasLionSupremeFx ||
+        tpl.hasGalaxyOrbitFx || tpl.hasEagleSupremeFx
     val insetDp = when {
-        tpl.hasLionSupremeFx -> 11.dp
+        tpl.hasEagleSupremeFx -> 12.dp
+        tpl.hasGalaxyOrbitFx || tpl.hasLionSupremeFx -> 11.dp
         tpl.hasLibraScales -> 10.dp
         hasOuterFx -> 8.dp
         else -> 0.dp
     }
     val cornerRadiusDp = if (hasOuterFx) 22.dp else 24.dp
     val borderWidth = when {
+        tpl.level >= 15 -> 2.4.dp
         tpl.level >= 13 -> 2.2.dp
         tpl.level >= 11 -> 2.dp
         tpl.level >= 7 -> 1.5.dp

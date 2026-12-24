@@ -423,6 +423,12 @@ private fun CalculatorsTabContent(
     // Zakat state
     var zGoldPrice by remember { mutableStateOf(state.settings.goldPricePerGram.toString()) }
 
+    // Salary Splitter (50/30/20) state
+    var sIncome by remember { mutableStateOf(state.snapshot.monthlyIncome.takeIf { it > 0L }?.toString() ?: "6000000") }
+
+    // Affordability Check state
+    var pPrice by remember { mutableStateOf("500000") }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -430,7 +436,7 @@ private fun CalculatorsTabContent(
     ) {
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val names = listOf("Bunga Majemuk", "FIRE", "Dana Darurat", "Zakat Maal")
+                val names = listOf("Bagi Gaji", "Layak Beli", "Bunga Majemuk", "FIRE", "Dana Darurat", "Zakat Maal")
                 items(names.size) { i ->
                     FilterChip(
                         selected = calcIdx == i,
@@ -443,6 +449,80 @@ private fun CalculatorsTabContent(
 
         when (calcIdx) {
             0 -> item {
+                val income = Formatters.parseLongInput(sIncome)
+                val needs = (income * 0.50).toLong()
+                val wants = (income * 0.30).toLong()
+                val savings = (income * 0.20).toLong()
+                val charity = (income * 0.025).toLong()
+                SectionCard {
+                    SectionHeader("Bagi Gaji Cepat (50 / 30 / 20)", "Bagi penghasilan bulanan otomatis tanpa ribet")
+                    OutlinedTextField(
+                        value = sIncome,
+                        onValueChange = { sIncome = it.filter(Char::isDigit) },
+                        label = { Text("Gaji / Pemasukan Bulanan (Rp)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    GradientResultBox(
+                        title = "Total Penghasilan Dibagi",
+                        mainValue = Formatters.rupiah(income),
+                        detail = "Sisihkan 20% (${Formatters.rupiahCompact(savings)}) langsung di hari gajian!"
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SalaryBucketRow("Kebutuhan Wajib (50%)", "Makan, kos, listrik, transportasi", needs, wealth.info)
+                        SalaryBucketRow("Keinginan & Hiburan (30%)", "Jajan, belanja, nongkrong, hobi", wants, wealth.warning)
+                        SalaryBucketRow("Tabungan & Investasi (20%)", "Dana darurat, emas, reksadana", savings, wealth.income)
+                        SalaryBucketRow("Opsional Sedekah (2,5%)", "Berbagi sesama & keberkahan", charity, wealth.gold)
+                    }
+                }
+            }
+
+            1 -> item {
+                val price = Formatters.parseLongInput(pPrice)
+                val liquid = state.snapshot.liquidBalance.coerceAtLeast(0L)
+                val dailySafe = state.snapshot.dailySafeBudget.coerceAtLeast(0L)
+                val pctOfLiquid = if (liquid > 0L) (price.toDouble() / liquid) * 100.0 else 999.0
+                val verdictTitle = when {
+                    price <= 0L -> "Masukkan Harga Barang"
+                    price <= dailySafe -> "AMAN — Sesuai Batas Harian!"
+                    liquid >= price * 3L && state.snapshot.emergencyMonths >= 3.0 -> "CUKUP AMAN — Masih Longgar"
+                    liquid >= price -> "HATI-HATI — Tunda 48 Jam Dulu"
+                    else -> "BELUM DISARANKAN — Tabung Dulu"
+                }
+                val daysToSave = if (dailySafe > 0L && price > 0L) kotlin.math.ceil(price.toDouble() / dailySafe).toInt() else null
+                val detailMsg = when {
+                    price <= 0L -> "Ketik harga barang untuk mengecek aman tidaknya dibanding saldo Anda."
+                    liquid <= 0L -> "Saldo kas likuid Anda Rp 0. Sebaiknya hindari utang konsumtif untuk membeli barang ini."
+                    else -> "Memakan ${Formatters.percent(pctOfLiquid)} dari saldo kas likuid (${Formatters.rupiahCompact(liquid)})." +
+                        (daysToSave?.let { " Setara $it hari batas belanja aman Anda." } ?: "")
+                }
+                SectionCard {
+                    SectionHeader("Tes Layak Beli (Anti-Impulsif)", "Cek sebelum checkout agar tidak menyesal di akhir bulan")
+                    OutlinedTextField(
+                        value = pPrice,
+                        onValueChange = { pPrice = it.filter(Char::isDigit) },
+                        label = { Text("Harga Barang / Rencana Beli (Rp)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    GradientResultBox(
+                        title = verdictTitle,
+                        mainValue = Formatters.rupiah(price),
+                        detail = detailMsg
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Aturan Emas: Jika bukan kebutuhan pokok, tunggu 48 jam. Kalau setelah 2 hari masih benar-benar perlu dan dananya aman, baru beli!",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            2 -> item {
                 val res = WealthAnalytics.calculateCompound(
                     initial = Formatters.parseLongInput(cInitial),
                     monthlyContribution = Formatters.parseLongInput(cMonthly),
@@ -470,7 +550,7 @@ private fun CalculatorsTabContent(
                 }
             }
 
-            1 -> item {
+            3 -> item {
                 val res = WealthAnalytics.calculateFire(
                     monthlyExpense = Formatters.parseLongInput(fExpense),
                     currentNetWorth = state.snapshot.netWorth,
@@ -509,7 +589,7 @@ private fun CalculatorsTabContent(
                 }
             }
 
-            2 -> item {
+            4 -> item {
                 val target = Formatters.parseLongInput(eExpense) * eMonths
                 val currentLiquid = state.snapshot.liquidBalance.coerceAtLeast(0L)
                 val gap = (target - currentLiquid).coerceAtLeast(0L)
@@ -580,5 +660,35 @@ private fun GradientResultBox(title: String, mainValue: String, detail: String) 
         Text(mainValue, style = MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(4.dp))
         Text(detail, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.88f))
+    }
+}
+
+@Composable
+private fun SalaryBucketRow(
+    title: String,
+    subtitle: String,
+    amount: Long,
+    accent: Color
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(accent.copy(alpha = 0.1f))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = Formatters.rupiah(amount),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = accent
+        )
     }
 }

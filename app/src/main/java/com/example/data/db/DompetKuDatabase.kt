@@ -40,8 +40,7 @@ abstract class DompetKuDatabase : RoomDatabase() {
                     context.applicationContext,
                     DompetKuDatabase::class.java,
                     "dompetku_wealth.db"
-                ).fallbackToDestructiveMigration(true)
-                    .build()
+                ).build()
                 INSTANCE = instance
                 instance
             }

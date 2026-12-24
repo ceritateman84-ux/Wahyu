@@ -152,6 +152,18 @@ enum class FontProfile(
         displayTrackingSp = 1.25f,
         headlineTrackingSp = 1.15f,
         labelTrackingSp = 0.95f
+    ),
+    GALAXY_COSMIC(
+        displayLabel = "Orbitron Galaksi",
+        displayTrackingSp = 0.95f,
+        headlineTrackingSp = 0.85f,
+        labelTrackingSp = 0.8f
+    ),
+    EAGLE_MAJESTIC(
+        displayLabel = "Cinzel Elang Maharaja",
+        displayTrackingSp = 1.35f,
+        headlineTrackingSp = 1.1f,
+        labelTrackingSp = 0.95f
     );
 
     val displayFamily: FontFamily
@@ -169,6 +181,8 @@ enum class FontProfile(
             SULTAN_IMPERIAL -> Cinzel
             LIBRA_CELESTIAL -> Cinzel
             LION_SUPREME -> Cinzel
+            GALAXY_COSMIC -> Orbitron
+            EAGLE_MAJESTIC -> Cinzel
         }
 
     val headlineFamily: FontFamily
@@ -186,6 +200,8 @@ enum class FontProfile(
             SULTAN_IMPERIAL -> Cinzel
             LIBRA_CELESTIAL -> PlayfairDisplay
             LION_SUPREME -> Cinzel
+            GALAXY_COSMIC -> Orbitron
+            EAGLE_MAJESTIC -> PlayfairDisplay
         }
 
     val bodyFamily: FontFamily
@@ -202,7 +218,9 @@ enum class FontProfile(
             PLATINUM_PRECISION,
             DRAGON_CRYSTAL,
             LIBRA_CELESTIAL,
-            LION_SUPREME -> Outfit
+            LION_SUPREME,
+            GALAXY_COSMIC,
+            EAGLE_MAJESTIC -> Outfit
         }
 }
 
@@ -210,9 +228,11 @@ fun typographyFor(profile: FontProfile): Typography {
     val isCompactWideFont = profile == FontProfile.CYBER_FUTURISTIC ||
         profile == FontProfile.SULTAN_IMPERIAL ||
         profile == FontProfile.LIBRA_CELESTIAL ||
-        profile == FontProfile.LION_SUPREME
-    val displayScale = if (isCompactWideFont) 0.88f else 1f
-    val headlineScale = if (profile == FontProfile.CYBER_FUTURISTIC) 0.86f else 1f
+        profile == FontProfile.LION_SUPREME ||
+        profile == FontProfile.GALAXY_COSMIC ||
+        profile == FontProfile.EAGLE_MAJESTIC
+    val displayScale = if (isCompactWideFont) 0.87f else 1f
+    val headlineScale = if (profile == FontProfile.CYBER_FUTURISTIC || profile == FontProfile.GALAXY_COSMIC) 0.85f else 1f
 
     return Typography(
         displayLarge = TextStyle(

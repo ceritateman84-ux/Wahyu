@@ -71,7 +71,14 @@ class DompetKuViewModel @JvmOverloads constructor(
         listOf(
             AiChatMessage(
                 isUser = false,
-                text = "[Analisa Lokal / Placeholder]\n\nHalo! Tanyakan apa saja soal arus kas, cara hemat, strategi melunasi utang, investasi, atau target FIRE Anda."
+                text = "[Asisten Pintar Offline • DompetKu by.wahyu]\n\n" +
+                    "Halo! Saya asisten keuangan offline yang siap membantu dengan bahasa sederhana — tanpa internet!\n\n" +
+                    "Contoh yang bisa Anda ketik:\n" +
+                    "• \"Cek skor lengkap\"\n" +
+                    "• \"Bagi gaji 6jt\"\n" +
+                    "• \"Boleh beli 500rb?\"\n" +
+                    "• \"Rencana 30 hari\"\n" +
+                    "• \"Strategi lunasi utang\""
             )
         )
     )
@@ -170,7 +177,7 @@ class DompetKuViewModel @JvmOverloads constructor(
         _debtStrategy.value = strategy
     }
 
-    // 14-Level Templates (semua terbuka gratis otomatis, pilihan tersimpan aman saat Reset Semua Data)
+    // 16-Level Templates (semua terbuka gratis otomatis, pilihan tersimpan aman saat Reset Semua Data)
     fun selectTemplate(templateId: String) = viewModelScope.launch {
         prefs.setActiveTemplate(templateId)
         val tpl = com.example.ui.theme.AppTemplates.byId(templateId)
@@ -302,7 +309,7 @@ class DompetKuViewModel @JvmOverloads constructor(
         _messages.tryEmit("Tantangan dihapus.")
     }
 
-    // AI Coach
+    // AI Coach (100% Offline, bahasa Indonesia mudah dipahami)
     fun askAiCoach(question: String) {
         val q = question.trim()
         if (q.isEmpty()) return
@@ -310,10 +317,27 @@ class DompetKuViewModel @JvmOverloads constructor(
             _chatMessages.value = _chatMessages.value + AiChatMessage(isUser = true, text = q)
             _aiLoading.value = true
             val current = uiState.value
-            val reply = aiRepo.askCoach(q, current.snapshot, current.healthReport)
+            val reply = aiRepo.askCoach(
+                question = q,
+                snapshot = current.snapshot,
+                healthReport = current.healthReport,
+                goals = current.goals,
+                goldPricePerGram = current.settings.goldPricePerGram
+            )
             _chatMessages.value = _chatMessages.value + AiChatMessage(isUser = false, text = reply)
             _aiLoading.value = false
         }
+    }
+
+    fun clearAiChat() {
+        _chatMessages.value = listOf(
+            AiChatMessage(
+                isUser = false,
+                text = "[Asisten Pintar Offline • DompetKu by.wahyu]\n\n" +
+                    "Riwayat chat dibersihkan. Yuk tanya lagi soal keuangan Anda — misalnya \"cek skor lengkap\", \"bagi gaji 5jt\", atau \"boleh beli 300rb?\""
+            )
+        )
+        _messages.tryEmit("Riwayat chat asisten dibersihkan.")
     }
 
     // Sample & Backup & Export

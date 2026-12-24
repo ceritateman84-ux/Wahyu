@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Info
@@ -82,6 +83,7 @@ fun InsightsScreen(
     chatMessages: List<AiChatMessage>,
     aiLoading: Boolean,
     onAskAi: (String) -> Unit,
+    onClearChat: () -> Unit = {},
     onExportCsv: () -> Unit,
     onExportJson: () -> Unit,
     onImportJson: () -> Unit,
@@ -117,7 +119,8 @@ fun InsightsScreen(
                 state = state,
                 chatMessages = chatMessages,
                 aiLoading = aiLoading,
-                onAskAi = onAskAi
+                onAskAi = onAskAi,
+                onClearChat = onClearChat
             )
             1 -> ReportsTab(
                 state = state,
@@ -143,7 +146,8 @@ private fun AiAnalysisTab(
     state: DompetKuUiState,
     chatMessages: List<AiChatMessage>,
     aiLoading: Boolean,
-    onAskAi: (String) -> Unit
+    onAskAi: (String) -> Unit,
+    onClearChat: () -> Unit
 ) {
     val wealth = DompetKuThemeExtras.wealth
     val report = state.healthReport
@@ -154,7 +158,7 @@ private fun AiAnalysisTab(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(bottom = 84.dp)
     ) {
-        // Notice banner explaining AI requires Firebase (honest per declined Firebase flow)
+        // Friendly honest offline status banner
         if (!state.isCloudAiConnected) {
             item {
                 Surface(
@@ -166,7 +170,7 @@ private fun AiAnalysisTab(
                         Icon(Icons.Rounded.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            text = "Fitur AI generatif (Gemini) memerlukan Firebase AI Logic. Saat ini menggunakan Analisa Lokal (rule-based / placeholder) langsung dari data Anda.",
+                            text = "Asisten Pintar 100% OFFLINE — bekerja langsung di HP tanpa internet dan tanpa mengirim data Anda ke mana pun. Sudah mendukung 16 topik keuangan & hitung cepat Rupiah!",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
@@ -248,14 +252,34 @@ private fun AiAnalysisTab(
         // Ask Coach Chat Card
         item {
             SectionCard {
-                SectionHeader("Tanya Penasihat (Lokal)", "Pilih topik cepat atau tulis pertanyaan")
+                SectionHeader(
+                    title = "Asisten Keuangan Offline",
+                    subtitle = "16 topik lengkap • bahasa mudah dipahami",
+                    trailing = {
+                        IconButton(onClick = onClearChat) {
+                            Icon(
+                                imageVector = Icons.Rounded.DeleteSweep,
+                                contentDescription = "Hapus riwayat chat",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val prompts = listOf(
+                        "Cek skor lengkap",
+                        "Bagi gaji 50/30/20",
+                        "Boleh beli 500rb?",
                         "Gimana cara hemat?",
-                        "Cek progres FIRE",
+                        "Rencana 30 hari",
                         "Strategi lunasi utang",
+                        "Status dana darurat",
+                        "Cek target tabungan",
+                        "Analisis tren 6 bln",
+                        "Cek zakat maal",
+                        "Cek progres FIRE",
                         "Tips investasi",
-                        "Status dana darurat"
+                        "Menu bantuan"
                     )
                     items(prompts) { p ->
                         AssistChip(onClick = { onAskAi(p) }, label = { Text(p) })
@@ -263,7 +287,7 @@ private fun AiAnalysisTab(
                 }
                 Spacer(Modifier.height(10.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    chatMessages.takeLast(6).forEach { msg ->
+                    chatMessages.takeLast(8).forEach { msg ->
                         Box(
                             modifier = Modifier.fillMaxWidth(),
                             contentAlignment = if (msg.isUser) Alignment.CenterEnd else Alignment.CenterStart
@@ -292,7 +316,7 @@ private fun AiAnalysisTab(
                     OutlinedTextField(
                         value = question,
                         onValueChange = { question = it },
-                        placeholder = { Text("Tanya soal keuangan Anda...") },
+                        placeholder = { Text("Mis: bagi gaji 6jt / boleh beli 300rb?") },
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
@@ -412,7 +436,7 @@ private fun SettingsTab(
     ) {
         item {
             SectionCard {
-                SectionHeader("Ubah Tampilan (${AppTemplates.all.size} Level)", "Semua terbuka gratis • termasuk Libra & Singa Raja")
+                SectionHeader("Ubah Tampilan (${AppTemplates.all.size} Level)", "Semua terbuka gratis • Galaksi & Elang Emas Maharaja")
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Palette, contentDescription = null, tint = wealth.gold)
                     Spacer(Modifier.width(12.dp))
@@ -538,7 +562,7 @@ private fun SettingsTab(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Edisi 14 Level • Standar hingga Singa Raja Supreme",
+                            text = "Edisi v2.0 • 16 Level • Standar hingga Elang Emas Maharaja",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

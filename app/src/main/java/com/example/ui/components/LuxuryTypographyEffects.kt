@@ -88,6 +88,21 @@ fun rememberLevelTextShimmerBrush(
         label = "txt_shift"
     )
     val palette = when {
+        template.hasEagleSupremeFx -> listOf(
+            Color(0xFFFFD66B),
+            Color(0xFFFFFFFF),
+            Color(0xFF7DD3FC),
+            Color(0xFFFFE599),
+            Color(0xFFF59E0B),
+            Color(0xFFFFD66B)
+        )
+        template.hasGalaxyOrbitFx -> listOf(
+            Color(0xFF67E8F9),
+            Color(0xFFFFFFFF),
+            Color(0xFFC084FC),
+            Color(0xFFFFE599),
+            Color(0xFF38BDF8)
+        )
         template.hasLionSupremeFx -> listOf(
             Color(0xFFFFD166),
             Color(0xFFFFFFFF),
@@ -149,7 +164,8 @@ fun StyledMenuTitle(
     val fontFamily = menuDisplayFontFamily(menuRole, tpl)
     val shimmer = rememberLevelTextShimmerBrush(tpl, MaterialTheme.colorScheme.onBackground)
     val tracking = when {
-        tpl.level >= 13 -> 1.1.sp
+        tpl.level >= 16 -> 1.25.sp
+        tpl.level >= 13 -> 1.05.sp
         tpl.level >= 11 -> 0.8.sp
         menuRole == MenuFontRole.THEME_STORE -> 0.6.sp
         fontFamily == Orbitron -> 0.55.sp

@@ -278,7 +278,7 @@ private fun DompetKuApp(
                 }
             ) { innerPadding ->
                 Box(modifier = Modifier.fillMaxSize()) {
-                    // Full-app 100% offline ambient effects scaling from Level 1 -> Level 12 Sultan!
+                    // Full-app 100% offline ambient effects scaling from Level 1 -> Level 16 Maharaja!
                     ThemeAmbientBackground(template = activeTemplate)
 
                     if (showThemeStore) {
@@ -348,7 +348,17 @@ private fun DompetKuApp(
                                             onNavigateToMoney = { currentTab = AppTab.MONEY },
                                             onNavigateToInsights = { currentTab = AppTab.INSIGHTS },
                                             onNavigateToWealth = { currentTab = AppTab.WEALTH },
-                                            onOpenThemeStore = { showThemeStore = true }
+                                            onOpenThemeStore = { showThemeStore = true },
+                                            onAddTransaction = {
+                                                editingTx = null
+                                                startTxTransfer = false
+                                                showTxSheet = true
+                                            },
+                                            onTransfer = {
+                                                editingTx = null
+                                                startTxTransfer = true
+                                                showTxSheet = true
+                                            }
                                         )
 
                                         AppTab.MONEY -> MoneyScreen(
@@ -413,6 +423,7 @@ private fun DompetKuApp(
                                             chatMessages = chatMessages,
                                             aiLoading = aiLoading,
                                             onAskAi = vm::askAiCoach,
+                                            onClearChat = vm::clearAiChat,
                                             onExportCsv = { csvExportLauncher.launch("dompetku_transaksi.csv") },
                                             onExportJson = { jsonExportLauncher.launch("dompetku_backup.json") },
                                             onImportJson = { jsonImportLauncher.launch(arrayOf("application/json", "*/*")) },

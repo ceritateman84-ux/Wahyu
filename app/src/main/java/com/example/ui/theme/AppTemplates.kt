@@ -10,7 +10,7 @@ enum class EffectTier {
     AURORA_WAVE,      // Lvl 5-6: Ukiran mewah + gelombang aurora hidup
     NEON_PULSE,       // Lvl 7-8: Artwork Kupu-Kupu / Berlian + aura & orb cahaya
     METALLIC_SWEEP,   // Lvl 9-10: Artwork Platinum / Zamrud Bangsawan + kilau diagonal & ukiran sudut
-    SULTAN_PARTICLES  // Lvl 11-14: Naga / Timbangan Libra Astral / Singa Raja Emas Supreme
+    SULTAN_PARTICLES  // Lvl 11-16: Naga / Libra / Singa Supreme / Galaksi Nebula / Elang Emas Maharaja
 }
 
 enum class HeroMotif {
@@ -27,7 +27,9 @@ enum class HeroMotif {
     CRYSTAL_DRAGON_DIAMOND,  // Lvl 11
     IMPERIAL_GOLDEN_DRAGON,  // Lvl 12
     CELESTIAL_LIBRA_SCALES,  // Lvl 13 — Mythic
-    SUPREME_SOLAR_LION       // Lvl 14 — Supreme tertinggi!
+    SUPREME_SOLAR_LION,      // Lvl 14 — Supreme
+    GALAXY_SPIRAL_NEBULA,    // Lvl 15 — Galaksi
+    ROYAL_GOLDEN_EAGLE       // Lvl 16 — Maharaja tertinggi!
 }
 
 data class AppTemplate(
@@ -50,6 +52,8 @@ data class AppTemplate(
     val hasLibraScales: Boolean = false,
     val hasPrismaticBling: Boolean = false,
     val hasLionSupremeFx: Boolean = false,
+    val hasGalaxyOrbitFx: Boolean = false,
+    val hasEagleSupremeFx: Boolean = false,
     // Primary brand palette
     val primaryLight: Color,
     val primaryDark: Color,
@@ -535,6 +539,78 @@ object AppTemplates {
             borderDark = Color(0xFFFFB703),
             particlePrimary = Color(0xFFFFD166),
             particleSecondary = Color(0xFFFF4D6D)
+        ),
+
+        // Level 15: GALAKSI NEBULA (Spiral Kosmik, Planet Orbit & Bintang Jatuh!)
+        AppTemplate(
+            id = "galaxy_nebula",
+            level = 15,
+            name = "Galaksi Nebula",
+            tierLabel = "GALAKSI",
+            tagline = "Pusaran galaksi sapphire-violet-emas dengan konstelasi berkilau, planet mengorbit, hujan bintang jatuh & aura kosmik 6 lapis.",
+            forceDarkLuxury = true,
+            effectTier = EffectTier.SULTAN_PARTICLES,
+            motif = HeroMotif.GALAXY_SPIRAL_NEBULA,
+            fontProfile = FontProfile.GALAXY_COSMIC,
+            heroArtRes = R.drawable.img_hero_galaxy_nebula_1798107486375,
+            hasOuterAura = true,
+            hasOrbitingDiamonds = true,
+            hasPrismaticBling = true,
+            hasGalaxyOrbitFx = true,
+            primaryLight = Color(0xFF7DD3FC),
+            primaryDark = Color(0xFF7DD3FC),
+            secondaryLight = Color(0xFFC084FC),
+            secondaryDark = Color(0xFFC084FC),
+            tertiaryLight = Color(0xFFFFE599),
+            tertiaryDark = Color(0xFFFFE599),
+            heroStart = Color(0xFF030516),
+            heroMid = Color(0xFF141145),
+            heroEnd = Color(0xFF0E7490),
+            accentGlow = Color(0xFFA78BFA),
+            bgLight = Color(0xFF030412),
+            cardLight = Color(0xFF0C0F29),
+            bgDark = Color(0xFF030412),
+            cardDark = Color(0xFF0C0F29),
+            borderLight = Color(0xFF67E8F9),
+            borderDark = Color(0xFF67E8F9),
+            particlePrimary = Color(0xFF7DD3FC),
+            particleSecondary = Color(0xFFFFE599)
+        ),
+
+        // Level 16: LEVEL PALING PUNCAK — ELANG EMAS MAHARAJA!
+        AppTemplate(
+            id = "royal_golden_eagle",
+            level = 16,
+            name = "Elang Emas Maharaja",
+            tierLabel = "MAHARAJA",
+            tagline = "Tahta paling tinggi! Elang emas 24K bersayap berlian dengan aura petir emas-safir 7 lapis, elang hidup terbang mengepak, komet kembar 4 arah & beling-beling puncak.",
+            forceDarkLuxury = true,
+            effectTier = EffectTier.SULTAN_PARTICLES,
+            motif = HeroMotif.ROYAL_GOLDEN_EAGLE,
+            fontProfile = FontProfile.EAGLE_MAJESTIC,
+            heroArtRes = R.drawable.img_hero_royal_eagle_1798107488254,
+            hasOuterAura = true,
+            hasOrbitingDiamonds = true,
+            hasPrismaticBling = true,
+            hasEagleSupremeFx = true,
+            primaryLight = Color(0xFFFFD66B),
+            primaryDark = Color(0xFFFFD66B),
+            secondaryLight = Color(0xFF60A5FA),
+            secondaryDark = Color(0xFF7DD3FC),
+            tertiaryLight = Color(0xFFFFF3C4),
+            tertiaryDark = Color(0xFFFFF3C4),
+            heroStart = Color(0xFF040611),
+            heroMid = Color(0xFF141C38),
+            heroEnd = Color(0xFF9A6F18),
+            accentGlow = Color(0xFFFFD66B),
+            bgLight = Color(0xFF04050E),
+            cardLight = Color(0xFF101324),
+            bgDark = Color(0xFF04050E),
+            cardDark = Color(0xFF101324),
+            borderLight = Color(0xFFFFD66B),
+            borderDark = Color(0xFFFFD66B),
+            particlePrimary = Color(0xFFFFD66B),
+            particleSecondary = Color(0xFF93C5FD)
         )
     )
 

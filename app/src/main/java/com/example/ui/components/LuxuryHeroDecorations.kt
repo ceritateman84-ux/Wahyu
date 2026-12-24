@@ -226,6 +226,73 @@ fun CardEngravingOverlay(
                 drawRoyalCornerFiligreeInner(w, h, Color(0xFFFF6B6B).copy(alpha = 0.48f))
             }
 
+            HeroMotif.GALAXY_SPIRAL_NEBULA -> {
+                val cx = w * 0.77f
+                val cy = h * 0.50f
+                // Subtle rotating spiral constellation arms inside card
+                for (arm in 0..2) {
+                    val path = Path()
+                    val baseAngle = angle * 0.5f + arm * (2f * PI.toFloat() / 3f)
+                    for (step in 0..18) {
+                        val frac = step / 18f
+                        val r = frac * minOf(w, h) * 0.48f
+                        val a = baseAngle + frac * 2.5f
+                        val px = cx + cos(a) * r
+                        val py = cy + sin(a) * r
+                        if (step == 0) path.moveTo(px, py) else path.lineTo(px, py)
+                    }
+                    drawPath(
+                        path,
+                        color = listOf(Color(0xFF67E8F9), Color(0xFFC084FC), Color(0xFFFFE599))[arm].copy(alpha = 0.28f),
+                        style = Stroke(width = 1.1.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                }
+                // Diagonal shooting star streak
+                val sx = (phase * 1.4f - 0.2f) * w
+                val sy = (phase * 0.7f) * h
+                drawLine(
+                    brush = Brush.linearGradient(
+                        listOf(Color.Transparent, Color(0xFF67E8F9).copy(alpha = 0.65f), Color.White),
+                        start = Offset(sx - 34.dp.toPx(), sy - 14.dp.toPx()),
+                        end = Offset(sx, sy)
+                    ),
+                    start = Offset(sx - 34.dp.toPx(), sy - 14.dp.toPx()),
+                    end = Offset(sx, sy),
+                    strokeWidth = 1.6.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+                drawRoyalCornerFiligree(w, h, Color(0xFF7DD3FC).copy(alpha = 0.85f))
+                drawRoyalCornerFiligreeInner(w, h, Color(0xFFC084FC).copy(alpha = 0.55f))
+            }
+
+            HeroMotif.ROYAL_GOLDEN_EAGLE -> {
+                val cx = w * 0.76f
+                val cy = h * 0.48f
+                // Twin concentric royal halo rings + sharp golden-sapphire feather rays
+                for (r in listOf(minOf(w, h) * 0.34f, minOf(w, h) * 0.47f)) {
+                    drawCircle(
+                        color = Color(0xFFFFD66B).copy(alpha = 0.28f),
+                        radius = r,
+                        center = Offset(cx, cy),
+                        style = Stroke(width = 1.2.dp.toPx())
+                    )
+                }
+                val rays = 24
+                for (i in 0 until rays) {
+                    val a = angle * 0.28f + (i.toFloat() / rays) * 2f * PI.toFloat()
+                    val len = if (i % 3 == 0) w * 0.38f else w * 0.24f
+                    drawLine(
+                        color = if (i % 2 == 0) Color(0xFFFFD66B).copy(alpha = 0.24f) else Color(0xFF7DD3FC).copy(alpha = 0.20f),
+                        start = Offset(cx + cos(a) * 14.dp.toPx(), cy + sin(a) * 14.dp.toPx()),
+                        end = Offset(cx + cos(a) * len, cy + sin(a) * len),
+                        strokeWidth = (if (i % 3 == 0) 1.5 else 0.9).dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                }
+                drawRoyalCornerFiligree(w, h, Color(0xFFFFD66B).copy(alpha = 0.95f))
+                drawRoyalCornerFiligreeInner(w, h, Color(0xFF7DD3FC).copy(alpha = 0.70f))
+            }
+
             else -> {
                 drawRoyalCornerFiligree(w, h, template.accentGlow.copy(alpha = if (template.level >= 11) 0.8f else 0.52f))
             }
@@ -252,6 +319,8 @@ fun LuxuryOuterAuraAndCreatures(
         animationSpec = infiniteRepeatable(
             animation = tween(
                 durationMillis = when {
+                    template.hasEagleSupremeFx -> 4900
+                    template.hasGalaxyOrbitFx -> 5400
                     template.hasLionSupremeFx -> 5600
                     template.hasLibraScales -> 6400
                     template.hasMovingDragon -> 7600
@@ -285,6 +354,57 @@ fun LuxuryOuterAuraAndCreatures(
         // 1. AURA KELUAR (outer radiating glow outside the card border)
         if (template.hasOuterAura) {
             when {
+                template.hasEagleSupremeFx -> {
+                    // Lvl 16: 7-layer explosive 24K liquid gold + sapphire lightning + pearl aura bursting outward!
+                    val palette = listOf(
+                        Color(0xFFFFFFFF),
+                        Color(0xFFFFD66B),
+                        Color(0xFF7DD3FC),
+                        Color(0xFFF59E0B),
+                        Color(0xFF60A5FA),
+                        Color(0xFFFFE599),
+                        Color(0xFF38BDF8)
+                    )
+                    val outerLayers = if (isMiniPreview) 5 else 7
+                    for (i in outerLayers downTo 1) {
+                        val expand = (i * if (isMiniPreview) 1.75f else 2.3f).dp.toPx()
+                        val col = palette[(i - 1) % palette.size]
+                        val alpha = (0.31f * auraPulse / (i * 0.55f)).coerceIn(0.05f, 0.36f)
+                        drawRoundRect(
+                            color = col.copy(alpha = alpha),
+                            topLeft = Offset(inset - expand, inset - expand),
+                            size = Size(rectW + expand * 2f, rectH + expand * 2f),
+                            cornerRadius = CornerRadius(corner + expand, corner + expand),
+                            style = Stroke(width = (expand * 1.45f).coerceAtLeast(2.2f))
+                        )
+                    }
+                }
+
+                template.hasGalaxyOrbitFx -> {
+                    // Lvl 15: 6-layer cosmic nebula sapphire + amethyst + teal + stardust gold aura!
+                    val palette = listOf(
+                        Color(0xFFFFFFFF),
+                        Color(0xFF67E8F9),
+                        Color(0xFFC084FC),
+                        Color(0xFF2DD4BF),
+                        Color(0xFFFFE599),
+                        Color(0xFF6366F1)
+                    )
+                    val outerLayers = if (isMiniPreview) 4 else 6
+                    for (i in outerLayers downTo 1) {
+                        val expand = (i * if (isMiniPreview) 1.9f else 2.4f).dp.toPx()
+                        val col = palette[(i - 1) % palette.size]
+                        val alpha = (0.27f * auraPulse / (i * 0.58f)).coerceIn(0.05f, 0.32f)
+                        drawRoundRect(
+                            color = col.copy(alpha = alpha),
+                            topLeft = Offset(inset - expand, inset - expand),
+                            size = Size(rectW + expand * 2f, rectH + expand * 2f),
+                            cornerRadius = CornerRadius(corner + expand, corner + expand),
+                            style = Stroke(width = (expand * 1.45f).coerceAtLeast(2.2f))
+                        )
+                    }
+                }
+
                 template.hasLionSupremeFx -> {
                     // Lvl 14: 6-layer explosive solar gold + crimson + diamond-white aura bursting outside frame!
                     val palette = listOf(
@@ -352,11 +472,16 @@ fun LuxuryOuterAuraAndCreatures(
             }
         }
 
-        // 2. RACING PRISMATIC / SOLAR COMET RIBBONS (Lvl 13 Libra & Lvl 14 Lion Supreme!)
+        // 2. RACING PRISMATIC / SOLAR / GALAXY / LIGHTNING COMET RIBBONS (Lvl 13 -> 16!)
         if (template.hasPrismaticBling) {
-            val cometCount = if (template.hasLionSupremeFx) 3 else 2
+            val cometCount = when {
+                template.hasEagleSupremeFx -> 4
+                template.hasGalaxyOrbitFx -> 3
+                template.hasLionSupremeFx -> 3
+                else -> 2
+            }
             val trailSteps = if (isMiniPreview) 14 else 22
-            val trailLen = if (template.hasLionSupremeFx) 0.18f else 0.15f
+            val trailLen = if (template.hasEagleSupremeFx) 0.19f else if (template.hasLionSupremeFx || template.hasGalaxyOrbitFx) 0.18f else 0.15f
             for (c in 0 until cometCount) {
                 val headT = if (c % 2 == 0) {
                     (orbitProgress + c.toFloat() / cometCount) % 1f
@@ -364,6 +489,8 @@ fun LuxuryOuterAuraAndCreatures(
                     ((1f - orbitProgress) + c.toFloat() / cometCount) % 1f
                 }
                 val cometColor = when {
+                    template.hasEagleSupremeFx -> listOf(Color(0xFFFFD66B), Color(0xFF7DD3FC), Color(0xFFFFFFFF), Color(0xFFF59E0B))[c % 4]
+                    template.hasGalaxyOrbitFx -> listOf(Color(0xFF67E8F9), Color(0xFFC084FC), Color(0xFFFFE599))[c % 3]
                     template.hasLionSupremeFx -> listOf(Color(0xFFFFD166), Color(0xFFFF4D6D), Color(0xFFFFF3C4))[c % 3]
                     else -> listOf(Color(0xFFFFE599), Color(0xFF7DD3FC))[c % 2]
                 }
@@ -392,9 +519,11 @@ fun LuxuryOuterAuraAndCreatures(
             }
         }
 
-        // 3. ORBITING DIAMOND BLING-BLING around perimeter (Lvl 8 -> 14)
+        // 3. ORBITING DIAMOND BLING-BLING around perimeter (Lvl 8 -> 16)
         if (template.hasOrbitingDiamonds) {
             val diamondCount = when {
+                template.hasEagleSupremeFx -> 10
+                template.hasGalaxyOrbitFx -> 8
                 template.hasLionSupremeFx -> 8
                 template.hasLibraScales -> 6
                 template.level >= 11 -> 4
@@ -405,8 +534,10 @@ fun LuxuryOuterAuraAndCreatures(
                 val t = (orbitProgress * speedMul + i.toFloat() / diamondCount) % 1f
                 val (pos, _) = sampleRoundedRectPoint(inset, inset, rectW, rectH, corner, t)
                 val tw = 0.45f + 0.55f * ((sin(pulseAngle * 2.5f + i * 1.6f) + 1f) / 2f)
-                val sz = (if (isMiniPreview) 4.8f else 8.2f).dp.toPx() * (0.72f + 0.38f * tw)
+                val sz = (if (isMiniPreview) 4.8f else 8.4f).dp.toPx() * (0.72f + 0.38f * tw)
                 val tint = when {
+                    template.hasEagleSupremeFx -> if (i % 3 == 0) Color(0xFF7DD3FC) else if (i % 3 == 1) Color(0xFFFFD66B) else Color.White
+                    template.hasGalaxyOrbitFx -> listOf(Color(0xFF67E8F9), Color(0xFFC084FC), Color(0xFFFFE599))[i % 3]
                     template.hasLionSupremeFx -> if (i % 3 == 0) Color(0xFFFF4D6D) else Color(0xFFFFE599)
                     template.hasLibraScales -> when (i % 3) {
                         0 -> Color(0xFFFFE599)
@@ -560,7 +691,6 @@ fun LuxuryOuterAuraAndCreatures(
                 sizePx = crownSize,
                 pulse = auraPulse
             )
-            // Corner exploding solar diamond flares for supreme visual punch
             val corners = listOf(
                 Offset(inset + 4.dp.toPx(), inset + 4.dp.toPx()),
                 Offset(inset + rectW - 4.dp.toPx(), inset + 4.dp.toPx()),
@@ -577,7 +707,149 @@ fun LuxuryOuterAuraAndCreatures(
                 )
             }
         }
+
+        // 8. ANIMATED RINGED GALAXY PLANET & COSMIC CONSTELLATION ORBIT (Lvl 15 Galaksi Nebula!)
+        if (template.hasGalaxyOrbitFx) {
+            val (planetPos, _) = sampleRoundedRectPoint(inset, inset, rectW, rectH, corner, (orbitProgress + 0.12f) % 1f)
+            val pRadius = (if (isMiniPreview) 4.2f else 6.8f).dp.toPx()
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(Color(0xFFFFFFFF).copy(alpha = 0.8f), Color(0xFFC084FC).copy(alpha = 0.45f), Color.Transparent),
+                    center = planetPos,
+                    radius = pRadius * 2.5f
+                ),
+                center = planetPos,
+                radius = pRadius * 2.5f
+            )
+            rotate(degrees = -22f + sin(pulseAngle) * 6f, pivot = planetPos) {
+                drawOval(
+                    color = Color(0xFFFFE599).copy(alpha = 0.85f),
+                    topLeft = Offset(planetPos.x - pRadius * 1.9f, planetPos.y - pRadius * 0.55f),
+                    size = Size(pRadius * 3.8f, pRadius * 1.1f),
+                    style = Stroke(width = (if (isMiniPreview) 1.2f else 1.8f).dp.toPx())
+                )
+            }
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(Color(0xFF67E8F9), Color(0xFF6366F1), Color(0xFF312E81)),
+                    center = Offset(planetPos.x - pRadius * 0.25f, planetPos.y - pRadius * 0.25f),
+                    radius = pRadius * 1.3f
+                ),
+                center = planetPos,
+                radius = pRadius
+            )
+        }
+
+        // 9. ANIMATED SOARING GOLDEN ROYAL EAGLE CREST + LIGHTNING ARCS (Lvl 16 Elang Emas Maharaja!)
+        if (template.hasEagleSupremeFx) {
+            val eagleSize = (if (isMiniPreview) 10.5f else 18f).dp.toPx()
+            val anchor = Offset(inset + rectW * 0.50f, inset + 0.5.dp.toPx())
+            val hoverY = sin(pulseAngle * 1.8f) * (if (isMiniPreview) 1.6f else 3f).dp.toPx()
+            val wingFlap = 0.58f + 0.42f * sin(pulseAngle * 4.5f)
+            drawSoaringRoyalEagleCrest(
+                center = Offset(anchor.x, anchor.y + hoverY),
+                sizePx = eagleSize,
+                wingFlap = wingFlap,
+                pulse = auraPulse
+            )
+            // Crackling sapphire-gold lightning arcs dancing near top-left and bottom-right border edges
+            val arcs = listOf(
+                Pair(Offset(inset + 6.dp.toPx(), inset + 12.dp.toPx()), Offset(inset + rectW * 0.22f, inset - 3.dp.toPx())),
+                Pair(Offset(inset + rectW - 6.dp.toPx(), inset + rectH - 12.dp.toPx()), Offset(inset + rectW * 0.78f, inset + rectH + 3.dp.toPx()))
+            )
+            arcs.forEachIndexed { idx, (start, end) ->
+                val jitter = sin(pulseAngle * 9f + idx * 2.5f) * 3.5.dp.toPx()
+                val mid = Offset((start.x + end.x) / 2f + jitter, (start.y + end.y) / 2f - jitter * 0.6f)
+                val bolt = Path().apply {
+                    moveTo(start.x, start.y)
+                    lineTo(mid.x, mid.y)
+                    lineTo(end.x, end.y)
+                }
+                drawPath(
+                    bolt,
+                    color = if (idx == 0) Color(0xFF7DD3FC).copy(alpha = 0.85f * auraPulse) else Color(0xFFFFD66B).copy(alpha = 0.88f * auraPulse),
+                    style = Stroke(width = (if (isMiniPreview) 1.1f else 1.7f).dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
+            val corners = listOf(
+                Offset(inset + 3.dp.toPx(), inset + 3.dp.toPx()),
+                Offset(inset + rectW - 3.dp.toPx(), inset + 3.dp.toPx()),
+                Offset(inset + 3.dp.toPx(), inset + rectH - 3.dp.toPx()),
+                Offset(inset + rectW - 3.dp.toPx(), inset + rectH - 3.dp.toPx())
+            )
+            corners.forEachIndexed { idx, pt ->
+                val tw = 0.60f + 0.40f * ((sin(pulseAngle * 3.8f + idx * 1.57f) + 1f) / 2f)
+                drawEightPointBling(
+                    center = pt,
+                    radius = (if (isMiniPreview) 6.2f else 11f).dp.toPx() * tw,
+                    primary = if (idx % 2 == 0) Color(0xFFFFD66B) else Color(0xFF7DD3FC),
+                    core = Color.White
+                )
+            }
+        }
     }
+}
+
+private fun DrawScope.drawSoaringRoyalEagleCrest(
+    center: Offset,
+    sizePx: Float,
+    wingFlap: Float,
+    pulse: Float
+) {
+    val gold = Color(0xFFFFD66B)
+    val bright = Color(0xFFFFF7D1)
+    val sapphire = Color(0xFF7DD3FC)
+
+    // Radiant aura behind soaring eagle
+    drawCircle(
+        brush = Brush.radialGradient(
+            listOf(bright.copy(alpha = 0.90f * pulse), gold.copy(alpha = 0.55f * pulse), sapphire.copy(alpha = 0.28f), Color.Transparent),
+            center = center,
+            radius = sizePx * 2.0f
+        ),
+        center = center,
+        radius = sizePx * 2.0f
+    )
+    val lift = wingFlap * sizePx * 0.55f
+    // Sculpted left & right soaring eagle wings with diamond wingtips
+    val leftWing = Path().apply {
+        moveTo(center.x, center.y)
+        cubicTo(
+            center.x - sizePx * 0.65f, center.y - sizePx * 0.95f * wingFlap,
+            center.x - sizePx * 1.45f, center.y - lift * 1.1f,
+            center.x - sizePx * 1.75f, center.y - lift * 0.45f
+        )
+        lineTo(center.x - sizePx * 1.15f, center.y + sizePx * 0.08f)
+        lineTo(center.x - sizePx * 0.55f, center.y + sizePx * 0.20f)
+        close()
+    }
+    val rightWing = Path().apply {
+        moveTo(center.x, center.y)
+        cubicTo(
+            center.x + sizePx * 0.65f, center.y - sizePx * 0.95f * wingFlap,
+            center.x + sizePx * 1.45f, center.y - lift * 1.1f,
+            center.x + sizePx * 1.75f, center.y - lift * 0.45f
+        )
+        lineTo(center.x + sizePx * 1.15f, center.y + sizePx * 0.08f)
+        lineTo(center.x + sizePx * 0.55f, center.y + sizePx * 0.20f)
+        close()
+    }
+    drawPath(leftWing, color = gold)
+    drawPath(rightWing, color = gold)
+    drawPath(leftWing, color = sapphire.copy(alpha = 0.8f), style = Stroke(width = (sizePx * 0.08f).coerceAtLeast(1.2f)))
+    drawPath(rightWing, color = sapphire.copy(alpha = 0.8f), style = Stroke(width = (sizePx * 0.08f).coerceAtLeast(1.2f)))
+
+    // Tail fan + royal head core
+    val tail = Path().apply {
+        moveTo(center.x, center.y + sizePx * 0.08f)
+        lineTo(center.x - sizePx * 0.28f, center.y + sizePx * 0.62f)
+        lineTo(center.x, center.y + sizePx * 0.48f)
+        lineTo(center.x + sizePx * 0.28f, center.y + sizePx * 0.62f)
+        close()
+    }
+    drawPath(tail, color = bright)
+    drawCircle(color = gold, radius = sizePx * 0.24f, center = Offset(center.x, center.y - sizePx * 0.04f))
+    drawEightPointBling(Offset(center.x, center.y - sizePx * 0.14f), sizePx * 0.34f * pulse, sapphire, Color.White)
 }
 
 private fun DrawScope.drawCelestialLibraCrest(

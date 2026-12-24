@@ -23,6 +23,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.TrendingDown
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoGraph
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
@@ -31,6 +33,7 @@ import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -45,6 +48,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -76,7 +81,9 @@ fun DashboardScreen(
     onNavigateToMoney: () -> Unit,
     onNavigateToInsights: () -> Unit,
     onNavigateToWealth: () -> Unit,
-    onOpenThemeStore: () -> Unit
+    onOpenThemeStore: () -> Unit,
+    onAddTransaction: () -> Unit = {},
+    onTransfer: () -> Unit = {}
 ) {
     val wealth = DompetKuThemeExtras.wealth
     val snap = state.snapshot
@@ -125,6 +132,85 @@ fun DashboardScreen(
                 masked = masked,
                 onTogglePrivacy = onTogglePrivacy
             )
+        }
+
+        // Quick Action Menu Bar (1-tap shortcuts)
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                QuickActionTile(
+                    icon = Icons.Rounded.Add,
+                    label = "Catat",
+                    accent = wealth.income,
+                    testTag = "qa_add_tx",
+                    onClick = onAddTransaction,
+                    modifier = Modifier.weight(1f)
+                )
+                QuickActionTile(
+                    icon = Icons.Rounded.SwapHoriz,
+                    label = "Transfer",
+                    accent = wealth.info,
+                    testTag = "qa_transfer",
+                    onClick = onTransfer,
+                    modifier = Modifier.weight(1f)
+                )
+                QuickActionTile(
+                    icon = Icons.Rounded.Palette,
+                    label = "Tema (16)",
+                    accent = wealth.gold,
+                    testTag = "qa_themes",
+                    onClick = onOpenThemeStore,
+                    modifier = Modifier.weight(1f)
+                )
+                QuickActionTile(
+                    icon = Icons.Rounded.AutoAwesome,
+                    label = "Tanya AI",
+                    accent = MaterialTheme.colorScheme.primary,
+                    testTag = "qa_ai_coach",
+                    onClick = onNavigateToInsights,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
+        // Compact Daily Summary Strip
+        item {
+            val daysLeft = Formatters.daysRemainingInMonth()
+            val surplus = snap.monthlyCashflow
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    DailyMetricPill(
+                        label = "Sisa Bulan",
+                        value = "$daysLeft hari",
+                        valueColor = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                    DailyMetricPill(
+                        label = "Aman/Hari",
+                        value = Formatters.rupiahCompact(snap.dailySafeBudget, masked),
+                        valueColor = wealth.gold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    DailyMetricPill(
+                        label = "Surplus Bln Ini",
+                        value = Formatters.rupiahCompact(surplus, masked),
+                        valueColor = if (surplus >= 0L) wealth.income else wealth.expense,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
         }
 
         // Quick Onboarding Card when user has no transactions yet
@@ -439,5 +525,81 @@ private fun WalletMiniChipCard(
                 fontWeight = FontWeight.Bold
             )
         }
+    }
+}
+
+@Composable
+private fun QuickActionTile(
+    icon: ImageVector,
+    label: String,
+    accent: Color,
+    testTag: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier.testTag(testTag)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 10.dp, horizontal = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(accent.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = label,
+                    tint = accent,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun DailyMetricPill(
+    label: String,
+    value: String,
+    valueColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleSmall,
+            color = valueColor,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
