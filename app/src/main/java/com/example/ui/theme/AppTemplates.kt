@@ -10,13 +10,7 @@ enum class EffectTier {
     AURORA_WAVE,      // Lvl 5-6: Ukiran mewah + gelombang aurora hidup
     NEON_PULSE,       // Lvl 7-8: Artwork Kupu-Kupu / Berlian + aura & orb cahaya
     METALLIC_SWEEP,   // Lvl 9-10: Artwork Platinum / Zamrud Bangsawan + kilau diagonal & ukiran sudut
-    SULTAN_PARTICLES  // Lvl 11-16: Naga / Libra / Singa Supreme / Galaksi Nebula / Elang Emas Maharaja
-}
-
-enum class AnimationDimension(val badge: String, val label: String) {
-    D1_LINEAR("1D", "Dimensi 1D • Garis & Kilau"),
-    D2_PLANAR("2D", "Dimensi 2D • Orbit & Bidang"),
-    D3_PERSPECTIVE("3D", "Dimensi 3D • Ruang & Perspektif")
+    SULTAN_PARTICLES  // Lvl 11-22: Naga / Libra / Singa / Galaksi / Elang / Tahta / Mahkota / Imlek / Tahun Baru / Natal
 }
 
 enum class HeroMotif {
@@ -34,11 +28,14 @@ enum class HeroMotif {
     IMPERIAL_GOLDEN_DRAGON,  // Lvl 12
     CELESTIAL_LIBRA_SCALES,  // Lvl 13 — Mythic
     SUPREME_SOLAR_LION,      // Lvl 14 — Supreme
-    GALAXY_SPIRAL_NEBULA,    // Lvl 15 — 3D Galaksi
-    ROYAL_GOLDEN_EAGLE,      // Lvl 16 — 3D Maharaja
-    ROYAL_GOLDEN_THRONE,     // Lvl 17 — 3D Kursi Tahta
-    IMPERIAL_KING_CROWN,     // Lvl 18 — 3D Mahkota Raja
-    SUPREME_QUEEN_CROWN      // Lvl 19 — 3D Mahkota Ratu Puncak!
+    GALAXY_SPIRAL_NEBULA,    // Lvl 15 — Galaksi
+    ROYAL_GOLDEN_EAGLE,      // Lvl 16 — Maharaja
+    ROYAL_GOLDEN_THRONE,     // Lvl 17 — Kursi Tahta
+    IMPERIAL_KING_CROWN,     // Lvl 18 — Mahkota Raja
+    SUPREME_QUEEN_CROWN,     // Lvl 19 — Mahkota Ratu
+    IMLEK_ROYAL_LANTERN,     // Lvl 20 — Imlek Istana Emas
+    NEW_YEAR_GALA,           // Lvl 21 — Tahun Baru Gala
+    NATAL_ROYAL_EVE          // Lvl 22 — Natal Katedral Emas
 }
 
 data class AppTemplate(
@@ -66,6 +63,9 @@ data class AppTemplate(
     val hasThrone3DFx: Boolean = false,
     val hasKingCrown3DFx: Boolean = false,
     val hasQueenCrown3DFx: Boolean = false,
+    val hasImlekFx: Boolean = false,
+    val hasNewYearFx: Boolean = false,
+    val hasNatalFx: Boolean = false,
     // Primary brand palette
     val primaryLight: Color,
     val primaryDark: Color,
@@ -86,24 +86,7 @@ data class AppTemplate(
     val borderDark: Color,
     val particlePrimary: Color,
     val particleSecondary: Color
-) {
-    val animationDimension: AnimationDimension
-        get() = when {
-            level >= 15 -> AnimationDimension.D3_PERSPECTIVE
-            level >= 7 -> AnimationDimension.D2_PLANAR
-            else -> AnimationDimension.D1_LINEAR
-        }
-
-    val depthIntensity: Float
-        get() = when {
-            level >= 19 -> 1.0f
-            level == 18 -> 0.85f
-            level == 17 -> 0.72f
-            level == 16 -> 0.58f
-            level == 15 -> 0.45f
-            else -> 0f
-        }
-}
+)
 
 object AppTemplates {
     const val DEFAULT_ID = "emerald_standard"
@@ -570,13 +553,13 @@ object AppTemplates {
             particleSecondary = Color(0xFFFF4D6D)
         ),
 
-        // Level 15: GALAKSI NEBULA (Spiral Kosmik, Planet Orbit & Bintang Jatuh!)
+        // Level 15: GALAKSI NEBULA
         AppTemplate(
             id = "galaxy_nebula",
             level = 15,
             name = "Galaksi Nebula",
             tierLabel = "GALAKSI",
-            tagline = "Pusaran galaksi sapphire-violet-emas dengan konstelasi berkilau, planet mengorbit, hujan bintang jatuh & aura kosmik 6 lapis.",
+            tagline = "Artwork nebula sapphire-violet-emas tajam dan anggun dengan aura kosmik lembut & orbit planet halus.",
             forceDarkLuxury = true,
             effectTier = EffectTier.SULTAN_PARTICLES,
             motif = HeroMotif.GALAXY_SPIRAL_NEBULA,
@@ -606,13 +589,13 @@ object AppTemplates {
             particleSecondary = Color(0xFFFFE599)
         ),
 
-        // Level 16: LEVEL PALING PUNCAK — ELANG EMAS MAHARAJA!
+        // Level 16: ELANG EMAS MAHARAJA
         AppTemplate(
             id = "royal_golden_eagle",
             level = 16,
             name = "Elang Emas Maharaja",
             tierLabel = "MAHARAJA",
-            tagline = "Tahta paling tinggi! Elang emas 24K bersayap berlian dengan aura petir emas-safir 7 lapis, elang hidup terbang mengepak, komet kembar 4 arah & beling-beling puncak.",
+            tagline = "Detail elang emas 24K bersayap safir mewah dengan aura sutra emas-biru tenang & lambang sayap elegan.",
             forceDarkLuxury = true,
             effectTier = EffectTier.SULTAN_PARTICLES,
             motif = HeroMotif.ROYAL_GOLDEN_EAGLE,
@@ -642,13 +625,13 @@ object AppTemplates {
             particleSecondary = Color(0xFF93C5FD)
         ),
 
-        // Level 17: KURSI TAHTA EMAS 3D!
+        // Level 17: KURSI TAHTA EMAS
         AppTemplate(
             id = "royal_golden_throne",
             level = 17,
             name = "Kursi Tahta Emas",
-            tierLabel = "TAHTA 3D",
-            tagline = "Singgasana emas 24K berlapis beludru merah & ruby dengan efek perspektif 3D, cincin orbit kedalaman & aura 8 lapis.",
+            tierLabel = "TAHTA",
+            tagline = "Singgasana emas 24K berlapis beludru merah & ruby berukir halus dengan aura hangat mewah dan tenang.",
             forceDarkLuxury = true,
             effectTier = EffectTier.SULTAN_PARTICLES,
             motif = HeroMotif.ROYAL_GOLDEN_THRONE,
@@ -678,13 +661,13 @@ object AppTemplates {
             particleSecondary = Color(0xFFFB7185)
         ),
 
-        // Level 18: MAHKOTA RAJA IMPERIAL 3D!
+        // Level 18: MAHKOTA RAJA IMPERIAL
         AppTemplate(
             id = "imperial_king_crown",
             level = 18,
             name = "Mahkota Raja Imperial",
-            tierLabel = "RAJA 3D",
-            tagline = "Mahkota Raja emas 24K bertabur safir, zamrud, ruby & berlian puncak dengan giroskop 3D tiga cincin & aura 9 lapis.",
+            tierLabel = "RAJA",
+            tagline = "Mahkota Raja emas 24K bertabur safir, zamrud & ruby berdetail museum dengan aura bangsawan halus.",
             forceDarkLuxury = true,
             effectTier = EffectTier.SULTAN_PARTICLES,
             motif = HeroMotif.IMPERIAL_KING_CROWN,
@@ -714,13 +697,13 @@ object AppTemplates {
             particleSecondary = Color(0xFF60A5FA)
         ),
 
-        // Level 19: PUNCAK TERTINGGI — MAHKOTA RATU SUPREME 3D!
+        // Level 19: MAHKOTA RATU SUPREME
         AppTemplate(
             id = "supreme_queen_crown",
             level = 19,
             name = "Mahkota Ratu Supreme",
-            tierLabel = "RATU 3D",
-            tagline = "Level paling megah & tertinggi! Tiara berlian merah muda, mutiara & amethyst dengan efek 3D holografik 4 cincin, aura pelangi 10 lapis & taburan berlian penuh.",
+            tierLabel = "RATU",
+            tagline = "Tiara berlian merah muda, mutiara & amethyst yang anggun, bersih, dan berkilau lembut tanpa ramai.",
             forceDarkLuxury = true,
             effectTier = EffectTier.SULTAN_PARTICLES,
             motif = HeroMotif.SUPREME_QUEEN_CROWN,
@@ -748,6 +731,114 @@ object AppTemplates {
             borderDark = Color(0xFFF9A8D4),
             particlePrimary = Color(0xFFF9A8D4),
             particleSecondary = Color(0xFF7DD3FC)
+        ),
+
+        // Level 20: IMLEK ISTANA EMAS
+        AppTemplate(
+            id = "imlek_royal_lantern",
+            level = 20,
+            name = "Imlek Istana Emas",
+            tierLabel = "IMLEK",
+            tagline = "Nuansa Imlek istana obsidian-merah marun dengan lampion emas 24K, bunga mei hua & aura hangat keberuntungan.",
+            forceDarkLuxury = true,
+            effectTier = EffectTier.SULTAN_PARTICLES,
+            motif = HeroMotif.IMLEK_ROYAL_LANTERN,
+            fontProfile = FontProfile.IMLEK_IMPERIAL,
+            heroArtRes = R.drawable.img_hero_imlek_royal_1798113531263,
+            hasOuterAura = true,
+            hasOrbitingDiamonds = true,
+            hasPrismaticBling = true,
+            hasImlekFx = true,
+            primaryLight = Color(0xFFFFD166),
+            primaryDark = Color(0xFFFFD166),
+            secondaryLight = Color(0xFFE11D48),
+            secondaryDark = Color(0xFFFB7185),
+            tertiaryLight = Color(0xFFF59E0B),
+            tertiaryDark = Color(0xFFFCD34D),
+            heroStart = Color(0xFF160406),
+            heroMid = Color(0xFF4C0911),
+            heroEnd = Color(0xFF9A5B13),
+            accentGlow = Color(0xFFFFD166),
+            bgLight = Color(0xFF110305),
+            cardLight = Color(0xFF210A0E),
+            bgDark = Color(0xFF110305),
+            cardDark = Color(0xFF210A0E),
+            borderLight = Color(0xFFD97706),
+            borderDark = Color(0xFFD97706),
+            particlePrimary = Color(0xFFFFD166),
+            particleSecondary = Color(0xFFFB7185)
+        ),
+
+        // Level 21: TAHUN BARU GALA
+        AppTemplate(
+            id = "new_year_gala",
+            level = 21,
+            name = "Tahun Baru Gala",
+            tierLabel = "TAHUN BARU",
+            tagline = "Malam Tahun Baru mewah navy-obsidian dengan kembang api sampanye keemasan, pita sutra emas & kilau bintang tenang.",
+            forceDarkLuxury = true,
+            effectTier = EffectTier.SULTAN_PARTICLES,
+            motif = HeroMotif.NEW_YEAR_GALA,
+            fontProfile = FontProfile.NEW_YEAR_GALA,
+            heroArtRes = R.drawable.img_hero_new_year_gala_1798113525385,
+            hasOuterAura = true,
+            hasOrbitingDiamonds = true,
+            hasPrismaticBling = true,
+            hasNewYearFx = true,
+            primaryLight = Color(0xFFFDE68A),
+            primaryDark = Color(0xFFFDE68A),
+            secondaryLight = Color(0xFFE2E8F0),
+            secondaryDark = Color(0xFFF1F5F9),
+            tertiaryLight = Color(0xFFD97706),
+            tertiaryDark = Color(0xFFFBBF24),
+            heroStart = Color(0xFF040712),
+            heroMid = Color(0xFF0E1833),
+            heroEnd = Color(0xFF785716),
+            accentGlow = Color(0xFFFDE68A),
+            bgLight = Color(0xFF04060F),
+            cardLight = Color(0xFF0E1426),
+            bgDark = Color(0xFF04060F),
+            cardDark = Color(0xFF0E1426),
+            borderLight = Color(0xFFFBBF24),
+            borderDark = Color(0xFFFBBF24),
+            particlePrimary = Color(0xFFFDE68A),
+            particleSecondary = Color(0xFFFFFFFF)
+        ),
+
+        // Level 22: NATAL KATEDRAL EMAS
+        AppTemplate(
+            id = "natal_royal_eve",
+            level = 22,
+            name = "Natal Katedral Emas",
+            tierLabel = "NATAL",
+            tagline = "Puncak keanggunan! Malam Natal zamrud hutan, ornamen emas filigree, cahaya lilin hangat, bintang Betlehem & salju kristal lembut.",
+            forceDarkLuxury = true,
+            effectTier = EffectTier.SULTAN_PARTICLES,
+            motif = HeroMotif.NATAL_ROYAL_EVE,
+            fontProfile = FontProfile.NATAL_ROYAL,
+            heroArtRes = R.drawable.img_hero_natal_royal_1798113525971,
+            hasOuterAura = true,
+            hasOrbitingDiamonds = true,
+            hasPrismaticBling = true,
+            hasNatalFx = true,
+            primaryLight = Color(0xFFFDE68A),
+            primaryDark = Color(0xFFFDE68A),
+            secondaryLight = Color(0xFF34D399),
+            secondaryDark = Color(0xFF6EE7B7),
+            tertiaryLight = Color(0xFFFB7185),
+            tertiaryDark = Color(0xFFFDA4AF),
+            heroStart = Color(0xFF03110D),
+            heroMid = Color(0xFF0A2E23),
+            heroEnd = Color(0xFF8C6214),
+            accentGlow = Color(0xFFFFE599),
+            bgLight = Color(0xFF030D0A),
+            cardLight = Color(0xFF0A1D17),
+            bgDark = Color(0xFF030D0A),
+            cardDark = Color(0xFF0A1D17),
+            borderLight = Color(0xFFFDE68A),
+            borderDark = Color(0xFFFDE68A),
+            particlePrimary = Color(0xFFFFE599),
+            particleSecondary = Color(0xFFFFFFFF)
         )
     )
 

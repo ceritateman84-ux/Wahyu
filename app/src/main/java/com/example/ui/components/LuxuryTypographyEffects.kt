@@ -90,6 +90,27 @@ fun rememberLevelTextShimmerBrush(
         label = "txt_shift"
     )
     val palette = when {
+        template.hasNatalFx -> listOf(
+            Color(0xFFFFE599),
+            Color(0xFFFFFFFF),
+            Color(0xFF6EE7B7),
+            Color(0xFFFFE599),
+            Color(0xFFFDA4AF)
+        )
+        template.hasNewYearFx -> listOf(
+            Color(0xFFFDE68A),
+            Color(0xFFFFFFFF),
+            Color(0xFFE2E8F0),
+            Color(0xFFFBBF24),
+            Color(0xFFFDE68A)
+        )
+        template.hasImlekFx -> listOf(
+            Color(0xFFFFD166),
+            Color(0xFFFFF3C4),
+            Color(0xFFFB7185),
+            Color(0xFFF59E0B),
+            Color(0xFFFFD166)
+        )
         template.hasQueenCrown3DFx -> listOf(
             Color(0xFFFBCFE8),
             Color(0xFFFFFFFF),

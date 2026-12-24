@@ -318,7 +318,7 @@ private fun DompetKuApp(
                 }
             ) { innerPadding ->
                 Box(modifier = Modifier.fillMaxSize()) {
-                    // Full-app 100% offline ambient effects scaling from Level 1 (1D) -> Level 19 (3D Queen Crown Supreme)!
+                    // Full-app 100% offline ambient effects scaling from Level 1 -> Level 22 (Imlek, Tahun Baru & Natal)!
                     ThemeAmbientBackground(template = activeTemplate)
 
                     if (showThemeStore) {

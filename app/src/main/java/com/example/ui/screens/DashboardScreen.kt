@@ -168,7 +168,7 @@ fun DashboardScreen(
                 )
                 QuickActionTile(
                     icon = Icons.Rounded.Palette,
-                    label = "Tema (19)",
+                    label = "Tema (22)",
                     accent = MaterialTheme.colorScheme.primary,
                     testTag = "qa_themes",
                     onClick = onOpenThemeStore,

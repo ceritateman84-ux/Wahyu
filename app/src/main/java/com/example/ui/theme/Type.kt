@@ -166,7 +166,7 @@ enum class FontProfile(
         labelTrackingSp = 0.95f
     ),
     THRONE_ROYAL(
-        displayLabel = "Cinzel Tahta 3D",
+        displayLabel = "Cinzel Tahta Emas",
         displayTrackingSp = 1.4f,
         headlineTrackingSp = 1.2f,
         labelTrackingSp = 1.0f
@@ -182,6 +182,24 @@ enum class FontProfile(
         displayTrackingSp = 1.15f,
         headlineTrackingSp = 1.1f,
         labelTrackingSp = 1.1f
+    ),
+    IMLEK_IMPERIAL(
+        displayLabel = "Cinzel Imlek Istana",
+        displayTrackingSp = 1.3f,
+        headlineTrackingSp = 1.1f,
+        labelTrackingSp = 0.95f
+    ),
+    NEW_YEAR_GALA(
+        displayLabel = "Playfair Gala Emas",
+        displayTrackingSp = 1.05f,
+        headlineTrackingSp = 0.95f,
+        labelTrackingSp = 0.9f
+    ),
+    NATAL_ROYAL(
+        displayLabel = "Cormorant Natal Royal",
+        displayTrackingSp = 0.95f,
+        headlineTrackingSp = 0.9f,
+        labelTrackingSp = 0.85f
     );
 
     val displayFamily: FontFamily
@@ -204,6 +222,9 @@ enum class FontProfile(
             THRONE_ROYAL -> Cinzel
             KING_IMPERIAL -> Cinzel
             QUEEN_SUPREME -> PlayfairDisplay
+            IMLEK_IMPERIAL -> Cinzel
+            NEW_YEAR_GALA -> PlayfairDisplay
+            NATAL_ROYAL -> CormorantGaramond
         }
 
     val headlineFamily: FontFamily
@@ -226,6 +247,9 @@ enum class FontProfile(
             THRONE_ROYAL -> Cinzel
             KING_IMPERIAL -> Cinzel
             QUEEN_SUPREME -> CormorantGaramond
+            IMLEK_IMPERIAL -> PlayfairDisplay
+            NEW_YEAR_GALA -> Cinzel
+            NATAL_ROYAL -> Cinzel
         }
 
     val bodyFamily: FontFamily
@@ -235,7 +259,8 @@ enum class FontProfile(
             BOTANICAL_SERIF,
             ROSE_COUTURE,
             ROYAL_SERIF,
-            SULTAN_IMPERIAL -> PlusJakartaSans
+            SULTAN_IMPERIAL,
+            NATAL_ROYAL -> PlusJakartaSans
             SWISS_MODERN,
             AURORA_GEOMETRIC,
             CYBER_FUTURISTIC,
@@ -247,7 +272,9 @@ enum class FontProfile(
             EAGLE_MAJESTIC,
             THRONE_ROYAL,
             KING_IMPERIAL,
-            QUEEN_SUPREME -> Outfit
+            QUEEN_SUPREME,
+            IMLEK_IMPERIAL,
+            NEW_YEAR_GALA -> Outfit
         }
 }
 
@@ -259,7 +286,8 @@ fun typographyFor(profile: FontProfile): Typography {
         profile == FontProfile.GALAXY_COSMIC ||
         profile == FontProfile.EAGLE_MAJESTIC ||
         profile == FontProfile.THRONE_ROYAL ||
-        profile == FontProfile.KING_IMPERIAL
+        profile == FontProfile.KING_IMPERIAL ||
+        profile == FontProfile.IMLEK_IMPERIAL
     val displayScale = if (isCompactWideFont) 0.85f else 1f
     val headlineScale = if (profile == FontProfile.CYBER_FUTURISTIC || profile == FontProfile.GALAXY_COSMIC) 0.85f else 1f
 

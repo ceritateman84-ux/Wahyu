@@ -58,9 +58,9 @@ fun ThemeAmbientBackground(
 
     val particles = remember(template.id) {
         val count = when (template.effectTier) {
-            EffectTier.SULTAN_PARTICLES -> if (template.level == 12) 26 else 18
-            EffectTier.METALLIC_SWEEP -> 12
-            EffectTier.NEON_PULSE -> 8
+            EffectTier.SULTAN_PARTICLES -> if (template.level >= 20) 14 else if (template.level >= 13) 12 else 10
+            EffectTier.METALLIC_SWEEP -> 8
+            EffectTier.NEON_PULSE -> 6
             else -> 0
         }
         val rng = Random(template.level * 1031)
@@ -169,42 +169,42 @@ fun ThemeAmbientBackground(
             }
 
             EffectTier.SULTAN_PARTICLES -> {
-                // Ambient royal glow in top corners
+                // Soft ambient corner aura
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(template.accentGlow.copy(alpha = 0.18f), Color.Transparent),
-                        center = Offset(w * 0.85f, h * 0.06f),
-                        radius = w * 0.72f
+                        colors = listOf(template.accentGlow.copy(alpha = 0.12f), Color.Transparent),
+                        center = Offset(w * 0.86f, h * 0.08f),
+                        radius = w * 0.68f
                     ),
-                    center = Offset(w * 0.85f, h * 0.06f),
-                    radius = w * 0.72f
+                    center = Offset(w * 0.86f, h * 0.08f),
+                    radius = w * 0.68f
                 )
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(template.particlePrimary.copy(alpha = 0.1f), Color.Transparent),
-                        center = Offset(w * 0.12f, h * 0.78f),
-                        radius = w * 0.6f
+                        colors = listOf(template.particlePrimary.copy(alpha = 0.06f), Color.Transparent),
+                        center = Offset(w * 0.14f, h * 0.80f),
+                        radius = w * 0.55f
                     ),
-                    center = Offset(w * 0.12f, h * 0.78f),
-                    radius = w * 0.6f
+                    center = Offset(w * 0.14f, h * 0.80f),
+                    radius = w * 0.55f
                 )
-                // Diagonal liquid-gold / diamond sheen
-                val sweepPos = (t * 2f - 0.5f) * (w + h)
+                // Gentle refined metallic sheen
+                val sweepPos = (t * 1.6f - 0.3f) * (w + h)
                 drawLine(
-                    color = template.particlePrimary.copy(alpha = 0.06f),
+                    color = template.particlePrimary.copy(alpha = 0.035f),
                     start = Offset(sweepPos, -120f),
                     end = Offset(sweepPos - h * 0.5f, h + 120f),
-                    strokeWidth = 96.dp.toPx()
+                    strokeWidth = 88.dp.toPx()
                 )
-                // Drifting golden/diamond particles & twinkling 4-point stars
+                // Calm drifting glints & delicate 4-point stars
                 particles.forEach { p ->
-                    val yLoop = ((p.yFrac - t * p.speed) % 1f + 1f) % 1f
-                    val xSway = p.xFrac * w + sin(angle + p.phase) * 14.dp.toPx()
+                    val yLoop = ((p.yFrac - t * p.speed * 0.55f) % 1f + 1f) % 1f
+                    val xSway = p.xFrac * w + sin(angle + p.phase) * 9.dp.toPx()
                     val yPos = yLoop * h
-                    val twinkle = (0.3f + 0.7f * ((sin(angle * 3f + p.phase) + 1f) / 2f))
+                    val twinkle = (0.28f + 0.72f * ((sin(angle * 2f + p.phase) + 1f) / 2f))
                     val color = (if (p.useSecondary) template.particleSecondary else template.particlePrimary)
-                        .copy(alpha = 0.68f * twinkle)
-                    val r = p.radiusDp.dp.toPx()
+                        .copy(alpha = 0.45f * twinkle)
+                    val r = (p.radiusDp * 0.82f).dp.toPx()
 
                     if (p.isStar) {
                         val path = Path().apply {

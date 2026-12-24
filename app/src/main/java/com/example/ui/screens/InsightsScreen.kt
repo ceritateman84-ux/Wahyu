@@ -454,7 +454,7 @@ private fun SettingsTab(
         }
         item {
             SectionCard {
-                SectionHeader("Ubah Tampilan (${AppTemplates.all.size} Level)", "1D → 2D → 3D • Tahta, Mahkota Raja & Ratu")
+                SectionHeader("Ubah Tampilan (${AppTemplates.all.size} Level)", "Mewah & elegan • Imlek, Tahun Baru & Natal")
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Palette, contentDescription = null, tint = wealth.gold)
                     Spacer(Modifier.width(12.dp))
@@ -580,7 +580,7 @@ private fun SettingsTab(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Edisi v3.0 • 19 Level (1D → 2D → 3D) • Mahkota Ratu Supreme",
+                            text = "Edisi v4.0 • 22 Level • Imlek, Tahun Baru & Natal",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
